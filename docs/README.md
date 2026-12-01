@@ -5,8 +5,6 @@ parameter at a time, and experiments 3 and 4 check the derived cell and toleranc
 and knot gap together. Experiment 6 covers subwindowing. Experiment 7 validates the pipeline against CelesTrak's
 SOCRATES Plus catalog.
 
-All data was generated on an AMD Ryzen 9 5950X, 32 GB DDR4 3600MHz CL18, OpenJDK 25, Linux machine.
-
 | # | Experiment                                       | What it covers                                     |
 |---|--------------------------------------------------|----------------------------------------------------|
 | 1 | [Step Size](1-step-size)                         | Coarse scan time step in seconds                   |

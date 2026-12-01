@@ -102,8 +102,8 @@ at [docs/7](docs/7-socrates-comparison).
 ## Parameter Tuning
 
 The [docs/](docs) directory contains experiments from benchmarking each tunable parameter. The coarse tolerance and the
-grid cell are derived from the step using an equation, which leaves the step and the knot gap as the only free
-parameters.
+grid cell are derived from the step using a 15.6 km/s closing speed capture guarantee equation, which leaves the step
+and the knot gap as the only free parameters.
 
 Fastest configuration at each accuracy level:
 
@@ -115,6 +115,8 @@ Fastest configuration at each accuracy level:
 | 10.8     | 497s     | 0.99949     | 30     | 0     | 17.7s     |
 
 Default configuration (bold) is the fastest that reproduces the conservative reference exactly.
+
+All data was generated on an AMD Ryzen 9 5950X, 32 GB DDR4 3600MHz CL18, OpenJDK 25, Linux machine.
 
 ## Tech Stack
 
