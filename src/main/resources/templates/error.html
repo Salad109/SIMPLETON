@@ -3,13 +3,15 @@
 <head th:replace="~{fragments/head :: head(${status})}"></head>
 <body>
 
-<nav th:replace="~{fragments/nav :: nav('')}"></nav>
+<header class="top">
+    <nav th:replace="~{fragments/nav :: nav('')}"></nav>
+    <h1 th:text="${reason ?: (status == 404 ? 'Page not found' : 'Something went wrong')}">Conjunction with ID 1 not found</h1>
+    <p class="lede" th:if="${reason != null and #strings.startsWith(reason, 'Conjunction')}">Every scan replaces the whole conjunction list, so links to single
+        conjunctions stop working after a few hours. <a href="/conjunctions">See the current list</a></p>
+</header>
 
-<main class="page-body error-body">
-    <div class="error-code" th:text="${status}">404</div>
-    <div class="error-msg" th:text="${reason}">Not found</div>
-</main>
+<main></main>
 
-<footer class="app-footer" th:replace="~{fragments/footer :: footer}"></footer>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

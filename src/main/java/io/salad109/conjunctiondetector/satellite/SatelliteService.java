@@ -62,6 +62,11 @@ public class SatelliteService {
     }
 
     @Transactional(readOnly = true)
+    public List<OrbitPoint> getOrbitPoints() {
+        return satelliteRepository.getOrbitPoints();
+    }
+
+    @Transactional(readOnly = true)
     public Page<SatelliteBriefInfo> getBriefInfos(Pageable pageable) {
         return satelliteRepository.getSatelliteBriefInfos(pageable);
     }

@@ -3,177 +3,121 @@
 <head th:replace="~{fragments/head :: head(${satellite.objectName})}"></head>
 <body>
 
-<nav th:replace="~{fragments/nav :: nav('')}"></nav>
+<header class="top with-field">
+    <nav th:replace="~{fragments/nav :: nav('')}"></nav>
+    <div>
+        <h1 th:text="${satellite.objectName}">ISS (ZARYA)</h1>
+        <dl class="facts">
+            <div>
+                <dt>NORAD ID</dt>
+                <dd th:text="${satellite.noradCatId}">25544</dd>
+            </div>
+            <div th:if="${satellite.objectId != null}">
+                <dt>International designator</dt>
+                <dd th:text="${satellite.objectId}">1998-067A</dd>
+            </div>
+            <div>
+                <dt>Conjunctions</dt>
+                <dd th:text="${#lists.size(conjunctions)}">3</dd>
+            </div>
+        </dl>
+    </div>
+    <div class="field" data-field="orbits">
+        <div class="mark here"
+             th:attr="data-x=${satellite.apogeeKm},data-y=${satellite.inclination}"
+             th:if="${satellite.apogeeKm != null and satellite.inclination != null}"></div>
+    </div>
+</header>
 
-<!-- Load scan status into nav -->
-<div hx-get="/hx/nav-status/scan"
-     hx-swap="innerHTML"
-     hx-target="#nav-status"
-     hx-trigger="load"
-     style="display:none"></div>
-
-<main class="page-body">
-
-    <div class="page-title" th:text="${satellite.objectName}">ISS (ZARYA)</div>
-    <p class="page-sub" style="margin-bottom:22px"
-       th:text="'NORAD ' + ${satellite.noradCatId} + ' / ' + (${satellite.objectId} ?: 'N/A')">
-        NORAD 25544 / 1998-067A
-    </p>
-
-    <!-- Info cards -->
-    <div class="detail-grid-3">
-
-        <!-- Identity -->
-        <div class="card">
-            <div class="card-title">Identity</div>
-            <div class="kv"><span class="k">Type</span>
-                <span class="type-badge"
-                      th:attr="data-type=${satellite.objectType}"
-                      th:text="${satellite.objectType} ?: '-'">PAYLOAD</span>
-            </div>
-            <div class="kv"><span class="k">Classification</span><span class="v"
-                                                                       th:text="${satellite.classificationType} ?: '-'">U</span>
-            </div>
-            <div class="kv"><span class="k">Country</span><span class="v"
-                                                                th:text="${satellite.countryCode} ?: '-'">US</span>
-            </div>
-            <div class="kv"><span class="k">RCS Size</span><span class="v"
-                                                                 th:text="${satellite.rcsSize} ?: '-'">LARGE</span>
-            </div>
-            <div class="kv"><span class="k">Launch Date</span><span class="v" th:text="${satellite.launchDate} ?: '-'">1998-11-20</span>
-            </div>
-            <div class="kv"><span class="k">Launch Site</span><span class="v"
-                                                                    th:text="${satellite.site} ?: '-'">TTMTR</span>
-            </div>
-            <div class="kv"><span class="k">Decay Date</span><span class="v"
-                                                                   th:text="${satellite.decayDate} ?: '-'">-</span>
-            </div>
+<main>
+    <section class="cols" style="--col:300px">
+        <div>
+            <div class="section-head"><h2>Object</h2></div>
+            <dl>
+                <dt>Type</dt>
+                <dd th:text="${satellite.objectType != null ? #strings.capitalize(satellite.objectType.toLowerCase()) : '-'}">-</dd>
+                <dt>Country</dt>
+                <dd th:text="${satellite.countryCode} ?: '-'">-</dd>
+                <dt>Radar size</dt>
+                <dd th:text="${satellite.rcsSize != null ? #strings.capitalize(satellite.rcsSize.toLowerCase()) : '-'}">-</dd>
+                <dt>Launched</dt>
+                <dd th:text="${satellite.launchDate} ?: '-'">-</dd>
+                <dt>Launch site</dt>
+                <dd th:text="${satellite.site} ?: '-'">-</dd>
+            </dl>
         </div>
-
-        <!-- Orbital elements -->
-        <div class="card">
-            <div class="card-title">Orbital Elements</div>
-            <div class="kv"><span class="k">Perigee</span>
-                <span class="v"
-                      th:text="${satellite.perigeeKm != null} ? ${#numbers.formatDecimal(satellite.perigeeKm, 1, 2)} + ' km' : '-'">408.2 km</span>
-            </div>
-            <div class="kv"><span class="k">Apogee</span>
-                <span class="v"
-                      th:text="${satellite.apogeeKm != null} ? ${#numbers.formatDecimal(satellite.apogeeKm, 1, 2)} + ' km' : '-'">416.5 km</span>
-            </div>
-            <div class="kv"><span class="k">Semi-Major Axis</span>
-                <span class="v"
-                      th:text="${satellite.semiMajorAxisKm != null} ? ${#numbers.formatDecimal(satellite.semiMajorAxisKm, 1, 2)} + ' km' : '-'">6786.3 km</span>
-            </div>
-            <div class="kv"><span class="k">Period</span>
-                <span class="v"
-                      th:text="${satellite.period != null} ? ${#numbers.formatDecimal(satellite.period, 1, 2)} + ' min' : '-'">92.7 min</span>
-            </div>
-            <div class="kv"><span class="k">Inclination</span>
-                <span class="v"
-                      th:text="${satellite.inclination != null} ? ${#numbers.formatDecimal(satellite.inclination, 1, 4)} + '°' : '-'">51.6400°</span>
-            </div>
-            <div class="kv"><span class="k">RAAN</span>
-                <span class="v"
-                      th:text="${satellite.raan != null} ? ${#numbers.formatDecimal(satellite.raan, 1, 4)} + '°' : '-'">221.3210°</span>
-            </div>
-            <div class="kv"><span class="k">Arg. of Perigee</span>
-                <span class="v"
-                      th:text="${satellite.argPerigee != null} ? ${#numbers.formatDecimal(satellite.argPerigee, 1, 4)} + '°' : '-'">88.1234°</span>
-            </div>
-            <div class="kv"><span class="k">Eccentricity</span>
-                <span class="v"
-                      th:text="${satellite.eccentricity != null} ? ${#numbers.formatDecimal(satellite.eccentricity, 1, 8)} : '-'">0.00058240</span>
-            </div>
+        <div>
+            <div class="section-head"><h2>Orbit</h2></div>
+            <dl>
+                <dt>Perigee</dt>
+                <dd th:text="${satellite.perigeeKm != null ? #numbers.formatDecimal(satellite.perigeeKm, 1, 'COMMA', 2, 'POINT') + ' km' : '-'}">-</dd>
+                <dt>Apogee</dt>
+                <dd th:text="${satellite.apogeeKm != null ? #numbers.formatDecimal(satellite.apogeeKm, 1, 'COMMA', 2, 'POINT') + ' km' : '-'}">-</dd>
+                <dt>Semi-major axis</dt>
+                <dd th:text="${satellite.semiMajorAxisKm != null ? #numbers.formatDecimal(satellite.semiMajorAxisKm, 1, 'COMMA', 2, 'POINT') + ' km' : '-'}">-</dd>
+                <dt>Period</dt>
+                <dd th:text="${satellite.period != null ? #numbers.formatDecimal(satellite.period, 1, 'COMMA', 2, 'POINT') + ' min' : '-'}">-</dd>
+                <dt>Inclination</dt>
+                <dd th:text="${satellite.inclination != null ? #numbers.formatDecimal(satellite.inclination, 1, 'COMMA', 4, 'POINT') + '°' : '-'}">-</dd>
+                <dt>RAAN</dt>
+                <dd th:text="${satellite.raan != null ? #numbers.formatDecimal(satellite.raan, 1, 'COMMA', 4, 'POINT') + '°' : '-'}">-</dd>
+                <dt>Arg. of perigee</dt>
+                <dd th:text="${satellite.argPerigee != null ? #numbers.formatDecimal(satellite.argPerigee, 1, 'COMMA', 4, 'POINT') + '°' : '-'}">-</dd>
+                <dt>Eccentricity</dt>
+                <dd th:text="${satellite.eccentricity != null ? #numbers.formatDecimal(satellite.eccentricity, 1, 'COMMA', 8, 'POINT') + '' : '-'}">-</dd>
+            </dl>
         </div>
-
-        <!-- Metadata -->
-        <div class="card">
-            <div class="card-title">Metadata</div>
-            <div class="kv"><span class="k">Epoch</span>
-                <span class="v" th:text="${#temporals.format(satellite.epoch, 'yyyy-MM-dd HH:mm:ss')}">2025-04-19 14:29:45</span>
-            </div>
-            <div class="kv" th:if="${satellite.creationDate != null}">
-                <span class="k">GP Record Created</span>
-                <span class="v" th:text="${#temporals.format(satellite.creationDate, 'yyyy-MM-dd HH:mm:ss')}">2025-04-19 12:00:00</span>
-            </div>
-            <div class="kv" th:if="${satellite.gpId != null}">
-                <span class="k">GP ID</span><span class="v" th:text="${satellite.gpId}">262314820</span></div>
-            <div class="kv" th:if="${satellite.fileNumber != null}">
-                <span class="k">File</span><span class="v" th:text="${satellite.fileNumber}">999</span></div>
-            <div class="kv"><span class="k">Mean Motion</span>
-                <span class="v"
-                      th:text="${satellite.meanMotion != null} ? ${#numbers.formatDecimal(satellite.meanMotion, 1, 8)} + ' rev/day' : '-'">15.50123456 rev/day</span>
-            </div>
-            <div class="kv"><span class="k">B*</span>
-                <span class="v" th:text="${satellite.bstar} ?: '-'">0.000021832</span></div>
-            <div class="kv"><span class="k">Element Set No.</span>
-                <span class="v" th:text="${satellite.elementSetNo} ?: '-'">999</span></div>
-            <div class="kv"><span class="k">Rev at Epoch</span>
-                <span class="v" th:text="${satellite.revAtEpoch} ?: '-'">47823</span></div>
+        <div>
+            <div class="section-head"><h2>Element set</h2></div>
+            <dl>
+                <dt>Epoch</dt>
+                <dd th:text="${@fmt.second(satellite.epoch) + ' UTC'}">-</dd>
+                <dt>Published</dt>
+                <dd th:text="${satellite.creationDate != null ? #temporals.format(satellite.creationDate, 'yyyy-MM-dd HH:mm:ss') : '-'}">-</dd>
+                <dt>Mean motion</dt>
+                <dd th:text="${satellite.meanMotion != null ? #numbers.formatDecimal(satellite.meanMotion, 1, 'COMMA', 8, 'POINT') + ' rev/day' : '-'}">-</dd>
+                <dt>B*</dt>
+                <dd th:text="${satellite.bstar} ?: '-'">-</dd>
+                <dt>Rev at epoch</dt>
+                <dd th:text="${satellite.revAtEpoch} ?: '-'">-</dd>
+                <dt>GP ID</dt>
+                <dd th:text="${satellite.gpId} ?: '-'">-</dd>
+                <dt>File</dt>
+                <dd th:text="${satellite.fileNumber} ?: '-'">-</dd>
+            </dl>
         </div>
+    </section>
 
-    </div>
+    <section>
+        <pre class="tle" th:text="|${satellite.tleLine1}&#10;${satellite.tleLine2}|">1 25544U 98067A   25109.60417824  .00012492  00000-0  21832-3 0  9993</pre>
+    </section>
 
-    <!-- TLE -->
-    <div class="tle-block">
-        <span class="tle-name" th:if="${satellite.tleLine0 != null}" th:text="${satellite.tleLine0}">ISS (ZARYA)</span>
-        <th:block th:if="${satellite.tleLine0 != null}"><br></th:block>
-        <span th:text="${satellite.tleLine1}">1 25544U 98067A   25109.60417824  .00012492  00000-0  21832-3 0  9993</span><br>
-        <span th:text="${satellite.tleLine2}">2 25544  51.6400 221.3210 0005824  88.1234 271.9876 15.50123456123456</span>
-    </div>
-
-    <!-- Conjunctions for this satellite -->
-    <div class="section-head"
-         th:text="'Conjunctions (' + ${#lists.size(conjunctions)} + ')'">Conjunctions (3)
-    </div>
-
-    <p style="font-size:13px;color:var(--muted)"
-       th:if="${#lists.isEmpty(conjunctions)}">No conjunctions detected for this satellite.</p>
-
-    <div class="table-scroll" th:unless="${#lists.isEmpty(conjunctions)}">
-        <table class="data-table">
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th class="num">Miss Dist (km)</th>
-                <th>TCA (UTC)</th>
-                <th class="num">Rel. Vel (m/s)</th>
-                <th>Pc</th>
-                <th>Other Object</th>
-                <th>Type</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="c : ${conjunctions}"
-                th:with="isObj1=${c.object1NoradId == satellite.noradCatId},
-                   otherName=${isObj1 ? c.object2Name : c.object1Name},
-                   otherId=${isObj1 ? c.object2NoradId : c.object1NoradId},
-                   otherType=${isObj1 ? c.object2Type : c.object1Type},
-                   pcClass=${c.collisionProbability >= 1e-6 ? 'pc-hi' : (c.collisionProbability >= 1e-8 ? 'pc-med' : '')}">
-                <td class="mono"><a th:href="@{/conjunctions/{id}(id=${c.id})}" th:text="${c.id}">8821</a></td>
-                <td class="num" th:text="${#numbers.formatDecimal(c.missDistanceKm, 1, 3)}">0.051</td>
-                <td class="mono" th:text="${#temporals.format(c.tca, 'yyyy-MM-dd HH:mm:ss')}">2025-04-20 03:17:42</td>
-                <td class="num" th:text="${#numbers.formatDecimal(c.relativeVelocityMS, 1, 1)}">14823.1</td>
-                <td class="mono" th:classappend="${pcClass}"
-                    th:text="${#numbers.formatDecimal(c.collisionProbability, 1, 10)}">0.0000000821
-                </td>
-                <td>
-                    <a th:href="@{/satellites/{id}(id=${otherId})}"
-                       th:text="${otherName + ' (' + otherId + ')'}">STARLINK-1234 (43205)</a>
-                </td>
-                <td>
-          <span class="type-badge"
-                th:attr="data-type=${otherType}"
-                th:text="${otherType}">PAYLOAD</span>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-
+    <section>
+        <div class="section-head"><h2>Conjunctions</h2></div>
+        <p class="muted" th:if="${#lists.isEmpty(conjunctions)}">The last scan found nothing passing close to this
+            object.</p>
+        <div class="table-scroll" th:unless="${#lists.isEmpty(conjunctions)}">
+            <table class="linked">
+                <thead>
+                <tr>
+                    <th>Closest approach (UTC)</th>
+                    <th>Other object</th>
+                    <th>Type</th>
+                    <th class="num">Miss (km)</th>
+                    <th class="num">Speed (m/s)</th>
+                    <th class="num">Estimated Pc</th>
+                </tr>
+                </thead>
+                <tbody>
+                <th:block
+                        th:replace="~{fragments/conjunction-rows :: rows(${conjunctions}, ${satellite.noradCatId})}"></th:block>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </main>
 
-<footer class="app-footer" th:replace="~{fragments/footer :: footer}"></footer>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/field.js}"></script>
 </body>
 </html>

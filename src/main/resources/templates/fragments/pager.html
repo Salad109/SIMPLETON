@@ -1,0 +1,18 @@
+<!-- place: top or bottom, for unique IDs. htmx only keeps keyboard focus on elements with an ID. -->
+<form class="pager" method="get"
+      th:action="@{${path}}"
+      th:fragment="pager(path, place)"
+      th:if="${page.totalPages > 0}"
+      th:with="sort=${sortField + ',' + sortDir}, extra=${includeFormations == true ? '&includeFormations=true' : ''}"
+      xmlns:th="http://www.thymeleaf.org">
+    <a rel="prev" th:id="|prev-${place}|" th:href="@{${path}(page=${page.number},sort=${sort})} + ${extra}"
+       th:if="${page.hasPrevious()}">Previous</a>
+    <label>Page
+        <input inputmode="numeric" min="1" name="page" type="number" th:id="|page-${place}|"
+               th:max="${page.totalPages}" th:value="${page.number + 1}">
+        of <span th:text="${#numbers.formatInteger(page.totalPages, 1, 'COMMA')}">3,341</span></label>
+    <input name="sort" th:value="${sort}" type="hidden">
+    <input name="includeFormations" th:if="${includeFormations == true}" type="hidden" value="true">
+    <a rel="next" th:id="|next-${place}|" th:href="@{${path}(page=${page.number + 2},sort=${sort})} + ${extra}"
+       th:if="${page.hasNext()}">Next</a>
+</form>

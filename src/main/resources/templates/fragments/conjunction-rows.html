@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="rows(conjunctions, hiddenNoradId)">
+    <tr th:attr="data-id=${c.id}" th:each="c : ${conjunctions}">
+        <td><a class="row-link" th:href="@{/conjunctions/{id}(id=${c.id})}" th:text="${@fmt.second(c.tca)}">30 Oct
+            12:21:05</a></td>
+        <td th:unless="${c.object1NoradId == hiddenNoradId}">
+            <a th:href="@{/satellites/{id}(id=${c.object1NoradId})}" th:text="${c.object1Name}">ISS (ZARYA)</a>
+            <span class="norad" th:text="${c.object1NoradId}">25544</span>
+        </td>
+        <td class="type" th:text="${c.object1Type}" th:unless="${c.object1NoradId == hiddenNoradId}">PAYLOAD</td>
+        <td th:unless="${c.object2NoradId == hiddenNoradId}">
+            <a th:href="@{/satellites/{id}(id=${c.object2NoradId})}" th:text="${c.object2Name}">STARLINK-1234</a>
+            <span class="norad" th:text="${c.object2NoradId}">43205</span>
+        </td>
+        <td class="type" th:text="${c.object2Type}" th:unless="${c.object2NoradId == hiddenNoradId}">PAYLOAD</td>
+        <td class="num" th:text="${#numbers.formatDecimal(c.missDistanceKm, 1, 3)}">0.051</td>
+        <td class="num" th:text="${#numbers.formatDecimal(c.relativeVelocityMS, 1, 'COMMA', 0, 'POINT')}">14,823</td>
+        <td class="num muted" th:text="${@fmt.probability(c.collisionProbability)}">8.2e-8</td>
+    </tr>
+</th:block>
+</html>

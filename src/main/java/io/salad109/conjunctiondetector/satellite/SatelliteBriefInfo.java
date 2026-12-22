@@ -10,7 +10,6 @@ public record SatelliteBriefInfo(
         Double perigee,
         Double apogee,
         BigDecimal inclination,
-        BigDecimal eccentricity,
         Double period,
         long conjunctions) {
 }

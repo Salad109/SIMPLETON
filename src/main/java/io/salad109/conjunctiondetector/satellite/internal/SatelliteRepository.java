@@ -1,5 +1,6 @@
 package io.salad109.conjunctiondetector.satellite.internal;
 
+import io.salad109.conjunctiondetector.satellite.OrbitPoint;
 import io.salad109.conjunctiondetector.satellite.Satellite;
 import io.salad109.conjunctiondetector.satellite.SatelliteBriefInfo;
 import io.salad109.conjunctiondetector.satellite.SatelliteDetails;
@@ -16,9 +17,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface SatelliteRepository extends JpaRepository<Satellite, Integer> {
-
-    @Override
-    long count();
 
     long countByObjectType(String objectType);
 
@@ -50,6 +48,11 @@ public interface SatelliteRepository extends JpaRepository<Satellite, Integer> {
             "WHERE s.apogeeKm > 2000 AND s.apogeeKm < 35000 AND s.perigeeKm > 2000")
     long countMeo();
 
+    @Query("SELECT new io.salad109.conjunctiondetector.satellite.OrbitPoint(" +
+            "s.noradCatId, s.objectName, CAST(s.apogeeKm AS long), s.inclination) " +
+            "FROM Satellite s WHERE s.apogeeKm IS NOT NULL AND s.inclination IS NOT NULL ORDER BY s.noradCatId")
+    List<OrbitPoint> getOrbitPoints();
+
     int deleteSatellitesByNoradCatIdNotIn(Collection<Integer> id);
 
     Optional<SatelliteDetails> findSatelliteDetailsByNoradCatId(int noradCatId);
@@ -61,7 +64,7 @@ public interface SatelliteRepository extends JpaRepository<Satellite, Integer> {
 
     @Query("SELECT new io.salad109.conjunctiondetector.satellite.SatelliteBriefInfo(" +
             "s.noradCatId, s.objectName, s.objectType, s.countryCode, s.perigeeKm, s.apogeeKm, " +
-            "s.inclination, s.eccentricity, s.period, s.conjunctionCount) " +
+            "s.inclination, s.period, s.conjunctionCount) " +
             "FROM Satellite s")
     Page<SatelliteBriefInfo> getSatelliteBriefInfos(Pageable pageable);
 

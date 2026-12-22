@@ -1,16 +1,21 @@
 package io.salad109.conjunctiondetector.ui.internal;
 
 import io.salad109.conjunctiondetector.DataChangedEvent;
+import io.salad109.conjunctiondetector.conjunction.ConjunctionInfo;
+import io.salad109.conjunctiondetector.conjunction.ConjunctionPoint;
 import io.salad109.conjunctiondetector.conjunction.ConjunctionService;
 import io.salad109.conjunctiondetector.conjunction.ScanLogService;
 import io.salad109.conjunctiondetector.conjunction.ScanResult;
 import io.salad109.conjunctiondetector.ingestion.IngestionLogService;
 import io.salad109.conjunctiondetector.ingestion.SyncResult;
+import io.salad109.conjunctiondetector.satellite.OrbitPoint;
 import io.salad109.conjunctiondetector.satellite.SatelliteService;
 import io.salad109.conjunctiondetector.satellite.SatelliteService.CatalogBreakdown;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionalEventListener;
 
@@ -41,11 +46,22 @@ public class StatsService {
         return new StatsSnapshot(
                 satelliteService.count(),
                 conjunctionService.countActive(),
-                conjunctionService.countHighRisk(),
-                satelliteService.getCatalogBreakdown(11),
+                conjunctionService.getConjunctions(
+                        PageRequest.of(0, 8, Sort.by("missDistanceKm")), false).getContent(),
+                satelliteService.getCatalogBreakdown(8),
                 ingestionLogService.getRecent(8),
-                scanLogService.getRecent(100)
+                scanLogService.getRecent(1460) // A year at four a day
         );
+    }
+
+    @Cacheable(cacheNames = "stats", key = "'conjunction-points'")
+    public List<ConjunctionPoint> getConjunctionPoints() {
+        return conjunctionService.getPoints();
+    }
+
+    @Cacheable(cacheNames = "stats", key = "'orbit-points'")
+    public List<OrbitPoint> getOrbitPoints() {
+        return satelliteService.getOrbitPoints();
     }
 
     @CacheEvict(value = "stats", allEntries = true)
@@ -57,12 +73,13 @@ public class StatsService {
     public record StatsSnapshot(
             long satelliteCount,
             long activeConjunctionCount,
-            long highRiskCount,
+            List<ConjunctionInfo> closest,
             CatalogBreakdown breakdown,
             List<SyncResult> recentSyncs,
             List<ScanResult> chartLogs
     ) {
         public StatsSnapshot {
+            closest = List.copyOf(closest);
             recentSyncs = List.copyOf(recentSyncs);
             chartLogs = List.copyOf(chartLogs);
         }

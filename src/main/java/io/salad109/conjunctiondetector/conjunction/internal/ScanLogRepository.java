@@ -10,7 +10,7 @@ import java.util.List;
 public interface ScanLogRepository extends JpaRepository<ScanLog, Integer> {
 
     @Query("SELECT new io.salad109.conjunctiondetector.conjunction.ScanResult(" +
-            "s.startedAt, s.completedAt, s.durationMs, s.satellitesScanned, s.conjunctionsDetected) " +
+            "s.startedAt, s.durationMs, s.satellitesScanned, s.conjunctionsDetected) " +
             "FROM ScanLog s ORDER BY s.startedAt DESC")
     List<ScanResult> findRecent(Pageable pageable);
 }

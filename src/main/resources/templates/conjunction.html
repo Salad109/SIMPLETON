@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${c.object1Name + ' and ' + c.object2Name})}"></head>
+<body>
+
+<header class="top">
+    <nav th:replace="~{fragments/nav :: nav('')}"></nav>
+    <h1><a th:href="@{/satellites/{id}(id=${c.object1NoradId})}" th:text="${c.object1Name}">ISS (ZARYA)</a>
+        and
+        <a th:href="@{/satellites/{id}(id=${c.object2NoradId})}" th:text="${c.object2Name}">STARLINK-1234</a></h1>
+    <dl class="facts">
+        <div>
+            <dt>Closest approach</dt>
+            <dd th:text="${@fmt.second(c.tca)} + ' UTC'">31 Oct 02:57:00 UTC</dd>
+        </div>
+        <div>
+            <dt>Miss distance</dt>
+            <dd th:text="${#numbers.formatDecimal(c.missDistanceKm, 1, 3)} + ' km'">0.270 km</dd>
+        </div>
+        <div>
+            <dt>Relative speed</dt>
+            <dd th:text="${#numbers.formatDecimal(c.relativeVelocityMS, 1, 'COMMA', 1, 'POINT')} + ' m/s'">15,218.6
+                m/s</dd>
+        </div>
+        <div>
+            <dt>Estimated collision probability</dt>
+            <dd th:text="${@fmt.probability(c.collisionProbability)}">3.4e-4</dd>
+        </div>
+    </dl>
+    <p class="lede" style="max-width:none">The probability is a rough guess: it assumes the same position error for every object, because public
+        data comes without one.</p>
+</header>
+
+<main style="padding:0">
+    <div id="viewer">
+        <div class="hud" id="clock"></div>
+        <div class="hud scrubber">
+            <button id="play">Pause</button>
+            <input aria-label="Time" id="time" max="1" min="0" step="any" type="range" value="0">
+        </div>
+    </div>
+</main>
+
+<script th:inline="javascript">
+    const conjunction = {
+        tcaMs: /*[[${c.tca.toEpochSecond() * 1000 + c.tca.nano / 1000000.0}]]*/ 0,
+        objects: [
+            {name: /*[[${c.object1Name}]]*/ '', tle1: /*[[${c.object1Tle1}]]*/ '', tle2: /*[[${c.object1Tle2}]]*/ ''},
+            {name: /*[[${c.object2Name}]]*/ '', tle1: /*[[${c.object2Tle1}]]*/ '', tle2: /*[[${c.object2Tle2}]]*/ ''}
+        ]
+    };
+</script>
+<script type="importmap">
+    {"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}
+</script>
+<script src="/vendor/satellite.min.js"></script>
+<script src="/js/conjunction.js" type="module"></script>
+
+<footer style="margin-top:0" th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

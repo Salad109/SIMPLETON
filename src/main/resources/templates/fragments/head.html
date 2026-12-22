@@ -1,39 +1,22 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<!--
-  fragments/head.html
-  Usage: <head th:replace="~{fragments/head :: head('Page Title')}"></head>
--->
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1" name="viewport">
     <title th:text="${title} + ' - SIMPLETON'">SIMPLETON</title>
-    <script th:src="@{/vendor/htmx.min.js}"></script>
+    <meta content="Predicts which satellites will pass close to each other."
+          name="description" property="og:description">
+    <meta property="og:title" th:content="${title} + ' - SIMPLETON'">
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <script>
-        // Apply saved theme before paint to avoid flash
-        (function () {
-            if (localStorage.getItem('theme') === 'light') {
-                document.documentElement.classList.add('light');
-            }
-        })();
+        // Before paint, so the saved theme doesn't flash
+        document.documentElement.classList.toggle('light', localStorage.getItem('theme') === 'light');
 
         function toggleTheme() {
             const isLight = document.documentElement.classList.toggle('light');
             localStorage.setItem('theme', isLight ? 'light' : 'dark');
+            document.dispatchEvent(new Event('themechange'));
         }
-
-        function toggleDrawer() {
-            document.body.classList.toggle('drawer-open');
-        }
-
-        function closeDrawer() {
-            document.body.classList.remove('drawer-open');
-        }
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeDrawer();
-        });
     </script>
 </head>
 </html>

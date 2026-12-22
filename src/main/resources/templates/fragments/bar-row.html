@@ -1,14 +1,9 @@
-<!--
-  fragments/bar-row.html
-  A single row of a horizontal bar chart: label + filled track + numeric value.
-  Args: label, count, total (count/total => width %), modifier ('', 'amber', 'purple', 'muted')
--->
-<div class="bar-row"
-     th:fragment="barRow(label, count, total, modifier)" xmlns:th="http://www.thymeleaf.org">
-    <div class="bar-label" th:text="${label}">Label</div>
-    <div class="bar-track">
-        <div th:class="${'bar-fill' + (modifier != null and modifier != '' ? ' ' + modifier : '')}"
-             th:style="'width:' + ${count * 100 / total} + '%'"></div>
+<!-- One row of a .bars grid: label, bar scaled to count / total, count and percentage. -->
+<th:block th:fragment="barRow(label, count, total)" xmlns:th="http://www.thymeleaf.org">
+    <span th:text="${label}">LEO</span>
+    <div>
+        <i th:style="|--share:${count * 1.0 / total}|"></i>
+        <b th:text="${#numbers.formatInteger(count, 1, 'COMMA')}">28,052</b>
+        <span class="muted" th:text="|${#numbers.formatDecimal(count * 100.0 / total, 1, 1)}%|">86.4%</span>
     </div>
-    <div class="bar-val" th:text="${#numbers.formatInteger(count, 1, 'COMMA')}">0</div>
-</div>
+</th:block>

@@ -3,116 +3,71 @@
 <head th:replace="~{fragments/head :: head('Playground')}"></head>
 <body>
 
-<nav th:replace="~{fragments/nav :: nav('playground')}"></nav>
+<header class="top">
+    <nav th:replace="~{fragments/nav :: nav('playground')}"></nav>
+    <h1>How a conjunction is found</h1>
+    <p class="lede">Two satellites, one orbit, and the same steps the scanner runs on the whole catalog. Drag the time,
+        change the parameters, and see where the algorithm's positions drift from the true ones.
+        <a href="https://github.com/Salad109/SIMPLETON/blob/master/src/main/java/io/salad109/conjunctiondetector/conjunction/ConjunctionService.java"
+           target="_blank">Read the real code</a></p>
+</header>
 
-<main class="page-body playground-page">
-
-    <div class="pg-grid">
-        <div class="card pg-canvas-card">
-            <div class="pg-canvas-wrap">
-                <canvas id="scene"></canvas>
-                <div class="pg-overlays-panel">
-                    <div class="pg-overlays-title">Overlays</div>
-                    <label class="overlay-toggle"><input checked id="show-grid" type="checkbox"> Spatial grid</label>
-                    <label class="overlay-toggle"><input checked id="show-knots" type="checkbox"> SGP4 knot
-                        points</label>
-                    <label class="overlay-toggle"><input checked id="show-interp" type="checkbox"> Interpolated samples</label>
-                    <label class="overlay-toggle"><input checked id="show-tolerance" type="checkbox"> Tolerance
-                        radius</label>
-                    <label class="overlay-toggle"><input checked id="show-refine" type="checkbox"> Distance line</label>
-                    <label class="overlay-toggle"><input checked id="show-truth" type="checkbox"> True positions</label>
-                </div>
-                <div class="pg-badge pg-badge-grid" id="grid-badge">SPATIAL GRID FLAG</div>
-                <div class="pg-badge pg-badge-coarse" id="coarse-badge">COARSE DETECTION</div>
-                <div class="pg-badge pg-badge-conjunction" id="conjunction-badge">CONJUNCTION</div>
-            </div>
-            <div class="pg-preset-row" id="preset-row">
-                <span class="pg-preset-label">Preset:</span>
-            </div>
-            <div class="scrubber-row">
-                <button class="viz-btn" id="play" title="Play / pause">▶</button>
-                <input aria-label="Scrub time" id="time" max="1000" min="0" type="range" value="176">
-                <span class="slider-val" id="time-label"></span>
-            </div>
-            <div class="pg-legend-row">
-                <span><span class="legend-dot" style="background:var(--muted)"></span>Earth</span>
-                <span><span class="legend-dot" style="background:var(--accent)"></span>Satellite A (algo)</span>
-                <span><span class="legend-dot"
-                            style="background:transparent;border:2px solid var(--accent)"></span>Satellite A (truth)</span>
-                <span><span class="legend-dot" style="background:var(--err)"></span>Satellite B (algo)</span>
-                <span><span class="legend-dot"
-                            style="background:transparent;border:2px solid var(--err)"></span>Satellite B (truth)</span>
-                <span><span class="legend-dot" style="background:var(--accent-bright)"></span>SGP4 Knot</span>
-                <span><span class="legend-dot" style="background:var(--series-blue)"></span>Interpolated sample</span>
-                <span><span class="legend-dot"
-                            style="background:transparent;border:2px solid var(--series-purple);border-radius:0"></span>Active grid cell</span>
-            </div>
+<main class="lab">
+    <div>
+        <div class="segmented" id="preset-row"></div>
+        <ol class="stages">
+            <li id="grid-stage">Same or neighboring cell</li>
+            <li id="coarse-stage">Closer than the tolerance</li>
+            <li id="conjunction-stage">Closer than 5 km</li>
+        </ol>
+        <canvas id="scene"></canvas>
+        <div class="scrubber">
+            <button id="play">Play</button>
+            <input aria-label="Time" id="time" max="1000" min="0" type="range" value="500">
+            <span id="time-label" style="min-width:7ch;text-align:right"></span>
         </div>
-
-        <div class="card pg-controls-card">
-            <div class="pg-refine-section">
-                <p class="pg-chart-note">Black line: the actual Kepler distance between A and B. Green line:
-                    the algorithm's view, formed by linearly interpolating between consecutive interpolated step
-                    samples. The dot is the TCA within the active segment. Dashed lines mark
-                    the tolerance (yellow) and the 5 km collision threshold (red).</p>
-                <div class="pg-refine-wrap">
-                    <canvas id="refine"></canvas>
-                </div>
-                <div class="pg-legend-row">
-                    <span><span class="legend-dot"
-                                style="background:var(--series-green)"></span>Algorithm view / TCA</span>
-                </div>
-            </div>
-
-            <div class="pg-controls-bottom">
-                <div class="params-head">
-                    <div class="card-title">Parameters</div>
-                    <button aria-label="Reset defaults" class="viz-btn pg-reset-btn"
-                            id="reset-defaults" title="Reset to application.properties defaults">
-                        <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round"
-                             stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16">
-                            <path d="M20 11A8 8 0 1 0 12 20"/>
-                            <polyline points="20 4 20 11 13 11"/>
-                        </svg>
-                    </button>
-                </div>
-
-                <div class="slider-row">
-                    <div class="slider-head">
-                        <label><code>coarse tolerance</code>: pairs closer than this at any step are flagged for
-                            refinement. Derived from the step, so a pair passing within 5 km at up to 15.6 km/s is
-                            inside it at the nearest step. Grid cells are as wide, so a pair sitting in the same or a
-                            neighboring cell is always detected.</label>
-                        <span class="slider-val" id="tolerance-val">93.7</span>
-                    </div>
-                </div>
-
-                <div class="slider-row">
-                    <div class="slider-head">
-                        <label for="step-seconds"><code>step-seconds</code>: time interval between successive position
-                            checks. Smaller steps catch fast approaches but multiply propagation work.</label>
-                        <span class="slider-val" id="step-seconds-val">12.0</span>
-                    </div>
-                    <input id="step-seconds" max="60" min="1" step="0.1" type="range" value="12">
-                </div>
-
-                <div class="slider-row">
-                    <div class="slider-head">
-                        <label for="knot-gap"><code>knot-gap-seconds</code>: time between real SGP4 calls, rounded to
-                            a whole number of steps; intermediate positions are filled in by Hermite cubic interpolation
-                            on position and velocity at each knot.</label>
-                        <span class="slider-val" id="knot-gap-val">252.0</span>
-                    </div>
-                    <input id="knot-gap" max="1080" min="1" step="0.1" type="range" value="252">
-                </div>
-            </div>
+        <div class="toggles">
+            <label><input checked id="show-knots" type="checkbox">SGP4 knots (large dots)</label>
+            <label><input checked id="show-interp" type="checkbox">Interpolated steps (small dots)</label>
+            <label><input checked id="show-truth" type="checkbox">True positions (rings)</label>
+            <label><input checked id="show-grid" type="checkbox">Grid cells</label>
+            <label><input checked id="show-tolerance" type="checkbox">Tolerance radius</label>
+            <label><input checked id="show-refine" type="checkbox">Distance between them</label>
         </div>
-
     </div>
 
+    <div>
+        <div class="section-head"><h2>Distance over one orbit</h2></div>
+        <canvas id="refine"></canvas>
+        <p class="muted" style="margin-top:10px">The amber line is what the algorithm sees, joining its steps with
+            straight lines. The line under it is the true distance. The dot is the closest approach it computes near the current
+            time.</p>
+
+        <div class="section-head" style="margin:32px 0 0">
+            <h2>Parameters</h2>
+            <button class="plain-btn" id="reset-defaults">Reset</button>
+        </div>
+        <div class="param">
+            <div><label for="step-seconds">Step</label><span><span id="step-seconds-val">12.0</span> s</span></div>
+            <input id="step-seconds" max="30" min="1" step="0.1" type="range" value="12">
+            <p>Time between position checks. Smaller steps mean more work.</p>
+        </div>
+        <div class="param">
+            <div><label for="knot-gap">Knot gap</label><span><span id="knot-gap-val">252.0</span> s</span></div>
+            <input id="knot-gap" max="1080" min="1" step="0.1" type="range" value="252">
+            <p>Time between real SGP4 calls, rounded to whole steps. Cubic Hermite interpolation on position and
+                velocity fills the steps between.</p>
+        </div>
+        <div class="param">
+            <div><span>Tolerance</span><span><span id="tolerance-val">93.7</span> km</span></div>
+            <p>Pairs closer than this at any step get refined. It follows from the step: a pair passing within 5 km at up
+                to 15.6 km/s is always inside it at the nearest step. Grid cells are equally wide, so such a pair always
+                sits in the same cell or a neighboring one.</p>
+        </div>
+    </div>
 </main>
 
-<footer class="app-footer" th:replace="~{fragments/footer :: footer}"></footer>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 <script th:src="@{/js/playground.js}"></script>
 </body>
 </html>

@@ -113,13 +113,13 @@ public class ConjunctionService {
     }
 
     @Transactional(readOnly = true)
-    public long countActive() {
-        return conjunctionRepository.countActive();
+    public List<ConjunctionPoint> getPoints() {
+        return conjunctionRepository.getPoints();
     }
 
     @Transactional(readOnly = true)
-    public long countHighRisk() {
-        return conjunctionRepository.countHighRisk();
+    public long countActive() {
+        return conjunctionRepository.countActive();
     }
 
     @Transactional
