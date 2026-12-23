@@ -17,6 +17,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.util.List;
@@ -65,7 +66,7 @@ public class StatsService {
     }
 
     @CacheEvict(value = "stats", allEntries = true)
-    @TransactionalEventListener(DataChangedEvent.class)
+    @TransactionalEventListener(value = DataChangedEvent.class, phase = TransactionPhase.AFTER_COMPLETION)
     public void evict() {
         log.debug("Stats cache evicted");
     }

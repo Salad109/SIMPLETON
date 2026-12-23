@@ -77,6 +77,7 @@ public class IngestionService {
         } catch (IOException | RuntimeException e) {
             SyncResult failedSyncResult = new SyncResult(startedAt, 0, 0, 0, 0, 0, false);
             ingestionLogService.saveIngestionLog(failedSyncResult, e.getMessage());
+            eventPublisher.publishEvent(new DataChangedEvent());
 
             throw new IllegalStateException("Failed synchronizing with Space-Track API", e);
         }

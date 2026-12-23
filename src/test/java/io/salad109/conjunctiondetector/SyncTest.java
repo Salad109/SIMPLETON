@@ -2,7 +2,9 @@ package io.salad109.conjunctiondetector;
 
 import io.salad109.conjunctiondetector.ingestion.SyncResult;
 import io.salad109.conjunctiondetector.spacetrack.GpRecord;
+import io.salad109.conjunctiondetector.ui.internal.StatsService;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.client.ResourceAccessException;
 
 import java.io.IOException;
@@ -14,6 +16,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
 class SyncTest extends AbstractPipelineTest {
+
+    @Autowired
+    StatsService statsService;
 
     @Test
     void syncIsIdempotent() throws IOException {
@@ -101,8 +106,11 @@ class SyncTest extends AbstractPipelineTest {
 
     @Test
     void syncFailureIsLoggedAsUnsuccessful() throws IOException {
+        when(spaceTrackClient.fetchCatalog()).thenReturn(List.of(iridium33()));
+        ingestionService.sync();
         when(spaceTrackClient.fetchCatalog()).thenThrow(new IOException("Space-Track unreachable"));
         long before = satelliteService.count();
+        statsService.getSnapshot(); // Fill the cache
 
         assertThatThrownBy(() -> ingestionService.sync())
                 .as("failed sync must propagate, not swallow")
@@ -112,6 +120,8 @@ class SyncTest extends AbstractPipelineTest {
         assertThat(log.successful()).as("failed sync flagged unsuccessful").isFalse();
         assertThat(log.objectsInserted()).isZero();
         assertThat(satelliteService.count()).as("failed sync must not mutate catalog").isEqualTo(before);
+        assertThat(statsService.getSnapshot().recentSyncs().getFirst().successful())
+                .as("failed sync evicts the stats cache").isFalse();
     }
 
     @Test
