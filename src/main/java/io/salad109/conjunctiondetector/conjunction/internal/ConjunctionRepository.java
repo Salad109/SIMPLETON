@@ -14,10 +14,14 @@ import java.util.Optional;
 
 public interface ConjunctionRepository extends JpaRepository<Conjunction, Long> {
 
-    String MATCHES = "(SELECT s.noradCatId FROM Satellite s " +
-            "WHERE s.objectName LIKE CONCAT('%', :name, '%') OR s.noradCatId = :noradId)";
-    String SEARCH = "WHERE (:includeFormations = true OR c.relativeVelocityMS > 10) " +
-            "AND (:name = '' OR c.object1NoradId IN " + MATCHES + " OR c.object2NoradId IN " + MATCHES + ")";
+    String SEARCH = """
+            WHERE (:includeFormations = true OR c.relativeVelocityMS > 10)
+              AND (:name = ''
+                OR c.object1NoradId IN (SELECT s.noradCatId FROM Satellite s
+                                        WHERE s.objectName LIKE CONCAT('%', :name, '%') OR s.noradCatId = :noradId)
+                OR c.object2NoradId IN (SELECT s.noradCatId FROM Satellite s
+                                        WHERE s.objectName LIKE CONCAT('%', :name, '%') OR s.noradCatId = :noradId))
+            """;
 
     @Modifying
     @Query(value = "TRUNCATE TABLE conjunction", nativeQuery = true)
@@ -26,43 +30,48 @@ public interface ConjunctionRepository extends JpaRepository<Conjunction, Long> 
     @Query("SELECT COUNT(c) FROM Conjunction c WHERE c.relativeVelocityMS > 10")
     long countActive();
 
-    @Query("SELECT new io.salad109.conjunctiondetector.conjunction.ConjunctionPoint(" +
-            "c.id, s1.objectName, s2.objectName, " +
-            "CAST(c.relativeVelocityMS AS long), CAST(c.missDistanceKm * 1000 AS long)) " +
-            "FROM Conjunction c " +
-            "JOIN Satellite s1 ON c.object1NoradId = s1.noradCatId " +
-            "JOIN Satellite s2 ON c.object2NoradId = s2.noradCatId " +
-            "WHERE c.relativeVelocityMS > 10 ORDER BY c.id")
+    @Query("""
+            SELECT c.id, s1.objectName, s2.objectName,
+                   ROUND(c.relativeVelocityMS, 0), ROUND(c.missDistanceKm, 3)
+            FROM Conjunction c
+            JOIN Satellite s1 ON c.object1NoradId = s1.noradCatId
+            JOIN Satellite s2 ON c.object2NoradId = s2.noradCatId
+            WHERE c.relativeVelocityMS > 10
+            ORDER BY c.id
+            """)
     List<ConjunctionPoint> getPoints();
 
-    @Query(value = "SELECT new io.salad109.conjunctiondetector.conjunction.ConjunctionInfo(" +
-            "c.id, c.missDistanceKm, c.tca, c.relativeVelocityMS, c.collisionProbability, " +
-            "c.object1NoradId, s1.objectName, s1.objectType, " +
-            "c.object2NoradId, s2.objectName, s2.objectType) " +
-            "FROM Conjunction c " +
-            "JOIN Satellite s1 ON c.object1NoradId = s1.noradCatId " +
-            "JOIN Satellite s2 ON c.object2NoradId = s2.noradCatId " + SEARCH,
+    @Query(value = """
+            SELECT c.id, c.missDistanceKm, c.tca, c.relativeVelocityMS, c.collisionProbability,
+                   c.object1NoradId, s1.objectName, s1.objectType,
+                   c.object2NoradId, s2.objectName, s2.objectType
+            FROM Conjunction c
+            JOIN Satellite s1 ON c.object1NoradId = s1.noradCatId
+            JOIN Satellite s2 ON c.object2NoradId = s2.noradCatId
+            """ + SEARCH,
             countQuery = "SELECT COUNT(c) FROM Conjunction c " + SEARCH)
     Page<ConjunctionInfo> getConjunctionInfos(String name, int noradId, boolean includeFormations, Pageable pageable);
 
-    @Query("SELECT new io.salad109.conjunctiondetector.conjunction.ConjunctionInfo(" +
-            "c.id, c.missDistanceKm, c.tca, c.relativeVelocityMS, c.collisionProbability, " +
-            "c.object1NoradId, s1.objectName, s1.objectType, " +
-            "c.object2NoradId, s2.objectName, s2.objectType) " +
-            "FROM Conjunction c " +
-            "JOIN Satellite s1 ON c.object1NoradId = s1.noradCatId " +
-            "JOIN Satellite s2 ON c.object2NoradId = s2.noradCatId " +
-            "WHERE c.object1NoradId = :noradId OR c.object2NoradId = :noradId " +
-            "ORDER BY c.tca")
+    @Query("""
+            SELECT c.id, c.missDistanceKm, c.tca, c.relativeVelocityMS, c.collisionProbability,
+                   c.object1NoradId, s1.objectName, s1.objectType,
+                   c.object2NoradId, s2.objectName, s2.objectType
+            FROM Conjunction c
+            JOIN Satellite s1 ON c.object1NoradId = s1.noradCatId
+            JOIN Satellite s2 ON c.object2NoradId = s2.noradCatId
+            WHERE c.object1NoradId = :noradId OR c.object2NoradId = :noradId
+            ORDER BY c.tca
+            """)
     List<ConjunctionInfo> getConjunctionInfosByNoradId(int noradId);
 
-    @Query("SELECT new io.salad109.conjunctiondetector.conjunction.VisualizationData(" +
-            "c.missDistanceKm, c.tca, c.relativeVelocityMS, c.collisionProbability, " +
-            "c.object1NoradId, s1.objectName, s1.tleLine1, s1.tleLine2, " +
-            "c.object2NoradId, s2.objectName, s2.tleLine1, s2.tleLine2) " +
-            "FROM Conjunction c " +
-            "JOIN Satellite s1 ON c.object1NoradId = s1.noradCatId " +
-            "JOIN Satellite s2 ON c.object2NoradId = s2.noradCatId " +
-            "WHERE c.id = :id")
+    @Query("""
+            SELECT c.missDistanceKm, c.tca, c.relativeVelocityMS, c.collisionProbability,
+                   c.object1NoradId, s1.objectName, s1.tleLine1, s1.tleLine2,
+                   c.object2NoradId, s2.objectName, s2.tleLine1, s2.tleLine2
+            FROM Conjunction c
+            JOIN Satellite s1 ON c.object1NoradId = s1.noradCatId
+            JOIN Satellite s2 ON c.object2NoradId = s2.noradCatId
+            WHERE c.id = :id
+            """)
     Optional<VisualizationData> getVisualizationData(Long id);
 }

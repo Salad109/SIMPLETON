@@ -11,9 +11,11 @@ import java.util.List;
 @Repository
 public interface IngestionLogRepository extends JpaRepository<IngestionLog, Integer> {
 
-    @Query("SELECT new io.salad109.conjunctiondetector.ingestion.SyncResult(" +
-            "i.startedAt, i.objectsInserted, i.objectsUpdated, i.objectsUnchanged, " +
-            "i.objectsSkipped, i.objectsDeleted, i.successful) " +
-            "FROM IngestionLog i ORDER BY i.startedAt DESC")
+    @Query("""
+            SELECT i.startedAt, i.objectsInserted, i.objectsUpdated, i.objectsUnchanged,
+                   i.objectsSkipped, i.objectsDeleted, i.successful
+            FROM IngestionLog i
+            ORDER BY i.startedAt DESC
+            """)
     List<SyncResult> findRecent(Pageable pageable);
 }

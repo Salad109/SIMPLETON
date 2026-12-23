@@ -40,33 +40,42 @@ public interface SatelliteRepository extends JpaRepository<Satellite, Integer> {
     @Query("SELECT COUNT(s) FROM Satellite s WHERE s.apogeeKm <= 2000")
     long countLeo();
 
-    @Query("SELECT COUNT(s) FROM Satellite s " +
-            "WHERE s.apogeeKm BETWEEN 35000 AND 37000 AND s.perigeeKm > 2000")
+    @Query("""
+            SELECT COUNT(s) FROM Satellite s
+            WHERE s.apogeeKm BETWEEN 35000 AND 37000 AND s.perigeeKm > 2000
+            """)
     long countGeo();
 
-    @Query("SELECT COUNT(s) FROM Satellite s " +
-            "WHERE s.apogeeKm > 2000 AND s.apogeeKm < 35000 AND s.perigeeKm > 2000")
+    @Query("""
+            SELECT COUNT(s) FROM Satellite s
+            WHERE s.apogeeKm > 2000 AND s.apogeeKm < 35000 AND s.perigeeKm > 2000
+            """)
     long countMeo();
 
-    @Query("SELECT new io.salad109.conjunctiondetector.satellite.OrbitPoint(" +
-            "s.noradCatId, s.objectName, CAST(s.apogeeKm AS long), s.inclination) " +
-            "FROM Satellite s WHERE s.apogeeKm IS NOT NULL AND s.inclination IS NOT NULL ORDER BY s.noradCatId")
+    @Query("""
+            SELECT s.noradCatId, s.objectName, ROUND(s.apogeeKm, 0), s.inclination
+            FROM Satellite s
+            WHERE s.apogeeKm IS NOT NULL AND s.inclination IS NOT NULL
+            ORDER BY s.noradCatId
+            """)
     List<OrbitPoint> getOrbitPoints();
 
     int deleteSatellitesByNoradCatIdNotIn(Collection<Integer> id);
 
     Optional<SatelliteDetails> findSatelliteDetailsByNoradCatId(int noradCatId);
 
-    @Query("SELECT new io.salad109.conjunctiondetector.satellite.SatelliteScanInfo(" +
-            "s.noradCatId, s.tleLine1, s.tleLine2, s.epoch, s.objectType) " +
-            "FROM Satellite s")
+    @Query("""
+            SELECT s.noradCatId, s.tleLine1, s.tleLine2, s.epoch, s.objectType
+            FROM Satellite s
+            """)
     List<SatelliteScanInfo> findAllSatelliteScanInfo();
 
-    @Query("SELECT new io.salad109.conjunctiondetector.satellite.SatelliteBriefInfo(" +
-            "s.noradCatId, s.objectName, s.objectType, s.countryCode, s.perigeeKm, s.apogeeKm, " +
-            "s.inclination, s.period, s.conjunctionCount) " +
-            "FROM Satellite s " +
-            "WHERE :name = '' OR s.objectName LIKE CONCAT('%', :name, '%') OR s.noradCatId = :noradId")
+    @Query("""
+            SELECT s.noradCatId, s.objectName, s.objectType, s.countryCode, s.perigeeKm, s.apogeeKm,
+                   s.inclination, s.period, s.conjunctionCount
+            FROM Satellite s
+            WHERE :name = '' OR s.objectName LIKE CONCAT('%', :name, '%') OR s.noradCatId = :noradId
+            """)
     Page<SatelliteBriefInfo> getSatelliteBriefInfos(String name, int noradId, Pageable pageable);
 
     @SuppressWarnings("SqlWithoutWhere")

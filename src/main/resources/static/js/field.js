@@ -9,14 +9,14 @@
         conjunctions: {
             url: '/points/conjunctions',
             page: '/conjunctions/',
-            columns: ['speedMS', 'missM'],
+            columns: ['speedMS', 'missKm'],
             describe: p => `${p.object1} and ${p.object2}, ` +
-                `${p.speedMS.toLocaleString('en')} m/s, ${(p.missM / 1000).toFixed(3)} km`,
+                `${p.speedMS.toLocaleString('en')} m/s, ${p.missKm.toFixed(3)} km`,
             x: v => clamp(v / 18000),
-            y: v => clamp(v / 5000),
+            y: v => clamp(v / 5),
             xTicks: [[0, '0'], [3000, '3'], [6000, '6'], [9000, '9'], [12000, '12'], [15000, '15'], [18000, '18']],
             xLabel: 'Relative speed (km/s)',
-            yTicks: [[0, '0'], [1000, '1'], [2000, '2'], [3000, '3'], [4000, '4'], [5000, '5']],
+            yTicks: [[0, '0'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']],
             yLabel: 'Miss distance (km)',
             alpha: 0.42
         },
