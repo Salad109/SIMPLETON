@@ -1,13 +1,12 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:fragment="head(title)">
+@param String title
+<head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1" name="viewport">
-    <title th:text="${title} + ' - SIMPLETON'">SIMPLETON</title>
+    <title>${title} - SIMPLETON</title>
     <meta content="Predicts which satellites will pass close to each other."
           name="description" property="og:description">
-    <meta property="og:title" th:content="${title} + ' - SIMPLETON'">
-    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <meta property="og:title" content="${title} - SIMPLETON">
+    <link rel="stylesheet" href="/css/app.css">
     <script>
         // Before paint, so the saved theme doesn't flash
         document.documentElement.classList.toggle('light', localStorage.getItem('theme') === 'light');
@@ -19,4 +18,3 @@
         }
     </script>
 </head>
-</html>

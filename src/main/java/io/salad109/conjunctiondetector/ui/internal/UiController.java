@@ -6,6 +6,7 @@ import io.salad109.conjunctiondetector.conjunction.ScanLogService;
 import io.salad109.conjunctiondetector.ingestion.IngestionLogService;
 import io.salad109.conjunctiondetector.satellite.OrbitPoint;
 import io.salad109.conjunctiondetector.satellite.SatelliteService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -18,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.List;
-import java.util.Locale;
 
 @Controller
 public class UiController {
@@ -28,15 +28,21 @@ public class UiController {
     private final ScanLogService scanLogService;
     private final SatelliteService satelliteService;
     private final StatsService statsService;
+    private final int thresholdKm;
+    private final int lookaheadHours;
 
     public UiController(ConjunctionService conjunctionService, IngestionLogService ingestionLogService,
                         ScanLogService scanLogService, SatelliteService satelliteService,
-                        StatsService statsService) {
+                        StatsService statsService,
+                        @Value("${conjunction.collision-threshold-km}") double thresholdKm,
+                        @Value("${conjunction.lookahead-hours}") int lookaheadHours) {
         this.conjunctionService = conjunctionService;
         this.ingestionLogService = ingestionLogService;
         this.scanLogService = scanLogService;
         this.satelliteService = satelliteService;
         this.statsService = statsService;
+        this.thresholdKm = (int) thresholdKm;
+        this.lookaheadHours = lookaheadHours;
     }
 
     // Rows with equal values would be shuffled between pages without a tiebreaker
@@ -44,15 +50,15 @@ public class UiController {
         return PageRequest.of(page.getPageNumber(), page.getPageSize(), page.getSort().and(Sort.by(id)));
     }
 
-    private static void addSort(Model model, Pageable pageable) {
-        Sort.Order order = pageable.getSort().iterator().next();
-        model.addAttribute("sortField", order.getProperty());
-        model.addAttribute("sortDir", order.getDirection().name().toLowerCase(Locale.ROOT));
+    private void addScanSettings(Model model) {
+        model.addAttribute("thresholdKm", thresholdKm);
+        model.addAttribute("lookaheadHours", lookaheadHours);
     }
 
     @GetMapping("/")
     public String stats(Model model) {
         model.addAttribute("snap", statsService.getSnapshot());
+        addScanSettings(model);
         return "stats";
     }
 
@@ -60,11 +66,10 @@ public class UiController {
     public String conjunctions(@SortDefault(sort = "tca", direction = Sort.Direction.ASC) Pageable pageable,
                                @RequestParam(defaultValue = "false") boolean includeFormations,
                                Model model) {
-        Pageable sorted = withTiebreaker(pageable, "id");
-        model.addAttribute("page", conjunctionService.getConjunctions(sorted, includeFormations));
+        model.addAttribute("page", conjunctionService.getConjunctions(withTiebreaker(pageable, "id"), includeFormations));
         model.addAttribute("includeFormations", includeFormations);
         model.addAttribute("scan", scanLogService.getRecent(1).stream().findFirst().orElse(null));
-        addSort(model, sorted);
+        addScanSettings(model);
         return "conjunctions";
     }
 
@@ -78,12 +83,10 @@ public class UiController {
     public String catalog(@SortDefault(sort = "noradCatId", direction = Sort.Direction.ASC) Pageable pageable,
                           @RequestParam(defaultValue = "") String q,
                           Model model) {
-        Pageable sorted = withTiebreaker(pageable, "noradCatId");
-        model.addAttribute("page", satelliteService.getBriefInfos(q, sorted));
+        model.addAttribute("page", satelliteService.getBriefInfos(q, withTiebreaker(pageable, "noradCatId")));
         model.addAttribute("total", satelliteService.count());
         model.addAttribute("q", q);
         model.addAttribute("sync", ingestionLogService.getRecent(1).stream().findFirst().orElse(null));
-        addSort(model, sorted);
         return "catalog";
     }
 

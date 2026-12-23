@@ -6,6 +6,7 @@ import io.salad109.conjunctiondetector.satellite.SatelliteService;
 import io.salad109.conjunctiondetector.spacetrack.GpRecord;
 import io.salad109.conjunctiondetector.spacetrack.SpaceTrackClient;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.StopWatch;
 import org.orekit.propagation.analytical.tle.TLE;
 import org.orekit.propagation.analytical.tle.TLEPropagator;
@@ -73,14 +74,13 @@ public class IngestionService {
                     processingResult.unchanged(),
                     processingResult.skipped(),
                     processingResult.deleted());
-
-            eventPublisher.publishEvent(new DataChangedEvent());
         } catch (IOException | RuntimeException e) {
             SyncResult failedSyncResult = new SyncResult(startedAt, 0, 0, 0, 0, 0, false);
             ingestionLogService.saveIngestionLog(failedSyncResult, e.getMessage());
-            eventPublisher.publishEvent(new DataChangedEvent());
 
             throw new IllegalStateException("Failed synchronizing with Space-Track API", e);
+        } finally {
+            eventPublisher.publishEvent(new DataChangedEvent());
         }
     }
 
@@ -160,7 +160,7 @@ public class IngestionService {
     }
 
     private void updateSatellite(Satellite sat, GpRecord gp) {
-        sat.setObjectName(gp.objectName() == null ? null : gp.objectName().toUpperCase(Locale.ROOT)); // Catalog search compares against caps
+        sat.setObjectName(StringUtils.upperCase(gp.objectName(), Locale.ROOT)); // Catalog search compares against caps
         sat.setObjectId(gp.objectId());
         sat.setObjectType(gp.objectType());
         sat.setClassificationType(gp.classificationType());

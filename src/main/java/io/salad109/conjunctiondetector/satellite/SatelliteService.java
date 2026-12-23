@@ -1,6 +1,7 @@
 package io.salad109.conjunctiondetector.satellite;
 
 import io.salad109.conjunctiondetector.satellite.internal.SatelliteRepository;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -70,7 +71,7 @@ public class SatelliteService {
     @Transactional(readOnly = true)
     public Page<SatelliteBriefInfo> getBriefInfos(String query, Pageable pageable) {
         String name = query.strip().toUpperCase(Locale.ROOT);
-        int noradId = name.matches("[0-9]{1,9}") ? Integer.parseInt(name) : -1;
+        int noradId = NumberUtils.toInt(name, -1);
         return satelliteRepository.getSatelliteBriefInfos(name, noradId, pageable);
     }
 

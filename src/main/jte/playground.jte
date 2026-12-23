@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/head :: head('Playground')}"></head>
+<html lang="en">
+@template.fragments.head(title = "Playground")
 <body>
 
 <header class="top">
-    <nav th:replace="~{fragments/nav :: nav('playground')}"></nav>
+    @template.fragments.nav(activePage = "playground")
     <h1>How a conjunction is found</h1>
     <p class="lede">Two satellites, one orbit, and the same steps the scanner runs on the whole catalog. Drag the time,
         change the parameters, and see where the algorithm's positions drift from the true ones.
@@ -67,7 +67,7 @@
     </div>
 </main>
 
-<footer th:replace="~{fragments/footer :: footer}"></footer>
-<script th:src="@{/js/playground.js}"></script>
+@template.fragments.footer()
+<script src="/js/playground.js"></script>
 </body>
 </html>

@@ -1,9 +1,0 @@
-<!-- One row of a .bars grid: label, bar scaled to count / total, count and percentage. -->
-<th:block th:fragment="barRow(label, count, total)" xmlns:th="http://www.thymeleaf.org">
-    <span th:text="${label}">LEO</span>
-    <div>
-        <i th:style="|--share:${count * 1.0 / total}|"></i>
-        <b th:text="${#numbers.formatInteger(count, 1, 'COMMA')}">28,052</b>
-        <span class="muted" th:text="|${#numbers.formatDecimal(count * 100.0 / total, 1, 1)}%|">86.4%</span>
-    </div>
-</th:block>

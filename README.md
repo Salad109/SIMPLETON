@@ -122,9 +122,9 @@ All data was generated on an AMD Ryzen 9 5950X, 32 GB DDR4 3600MHz CL18, OpenJDK
 
 - Java 25
 - Spring Boot 4
-- Orekit 13
+- Orekit 14
 - PostgreSQL / Flyway
-- HTMX / Thymeleaf
+- HTMX / JTE
 
 ## Architecture
 

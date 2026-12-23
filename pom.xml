@@ -29,6 +29,7 @@
     <properties>
         <java.version>25</java.version>
         <error-prone.version>2.54.0</error-prone.version>
+        <jte.version>3.2.5</jte.version>
     </properties>
     <dependencies>
         <dependency>
@@ -135,10 +136,6 @@
         </dependency>
 
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-thymeleaf</artifactId>
-        </dependency>
-        <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
             <version>3.22.0</version>
@@ -152,6 +149,11 @@
             <groupId>org.eclipse.collections</groupId>
             <artifactId>eclipse-collections</artifactId>
             <version>13.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>gg.jte</groupId>
+            <artifactId>jte-spring-boot-starter-4</artifactId>
+            <version>${jte.version}</version>
         </dependency>
 
     </dependencies>
@@ -184,7 +186,10 @@
                     <compilerArgs>
                         <arg>-XDcompilePolicy=simple</arg>
                         <arg>--should-stop=ifError=FLOW</arg>
-                        <arg>-Xplugin:ErrorProne -XepAllSuggestionsAsWarnings -Xep:ArrayRecordComponent:OFF -Xep:ImmutableEnumChecker:OFF</arg>
+                        <arg>-Xplugin:ErrorProne -XepAllSuggestionsAsWarnings -Xep:ArrayRecordComponent:OFF
+                            -Xep:ImmutableEnumChecker:OFF
+                            -XepExcludedPaths:.*/generated-sources/.*
+                        </arg>
                     </compilerArgs>
                     <annotationProcessorPaths>
                         <path>
@@ -215,6 +220,24 @@
                         <enabled>true</enabled>
                     </layers>
                 </configuration>
+            </plugin>
+            <plugin>
+                <!-- Turns the templates into Java, so a broken one fails the build -->
+                <groupId>gg.jte</groupId>
+                <artifactId>jte-maven-plugin</artifactId>
+                <version>${jte.version}</version>
+                <configuration>
+                    <sourceDirectory>${project.basedir}/src/main/jte</sourceDirectory>
+                    <contentType>Html</contentType>
+                    <trimControlStructures>true</trimControlStructures>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.flywaydb</groupId>
