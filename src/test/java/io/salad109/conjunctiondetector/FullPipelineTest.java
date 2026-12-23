@@ -51,10 +51,19 @@ class FullPipelineTest extends AbstractPipelineTest {
                 assertThat(s.conjunctions()).as("sat %d conjunction_count", s.noradCatId())
                         .isGreaterThanOrEqualTo(1));
 
+        assertThat(search("")).isPositive();
+        assertThat(search(" cosmos ")).as("name of object 1").isEqualTo(search(""));
+        assertThat(search("24946")).as("NORAD ID of object 2").isEqualTo(search(""));
+        assertThat(search("2494")).as("partial NORAD ID").isZero();
+
         ScanResult scanLog = scanLogService.getRecent(1).getFirst();
         assertThat(scanLog.satellitesScanned()).isEqualTo(2);
         assertThat(scanLog.conjunctionsDetected()).as("scan log count matches live countActive")
                 .isEqualTo((int) conjunctionService.countActive());
         assertThat(scanLog.durationMs()).isNotNegative();
+    }
+
+    private long search(String query) {
+        return conjunctionService.getConjunctions(query, false, PageRequest.of(0, 10)).getTotalElements();
     }
 }

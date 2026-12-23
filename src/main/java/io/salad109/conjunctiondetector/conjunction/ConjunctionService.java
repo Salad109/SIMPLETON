@@ -6,6 +6,7 @@ import io.salad109.conjunctiondetector.satellite.SatelliteScanInfo;
 import io.salad109.conjunctiondetector.satellite.SatelliteService;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.apache.commons.lang3.time.StopWatch;
 import org.orekit.propagation.analytical.tle.TLEPropagator;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +23,7 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Slf4j
@@ -93,12 +95,10 @@ public class ConjunctionService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ConjunctionInfo> getConjunctions(Pageable pageable, boolean includeFormations) {
-        if (includeFormations) {
-            return conjunctionRepository.getConjunctionInfosWithFormations(pageable);
-        } else {
-            return conjunctionRepository.getConjunctionInfos(pageable);
-        }
+    public Page<ConjunctionInfo> getConjunctions(String query, boolean includeFormations, Pageable pageable) {
+        String name = query.strip().toUpperCase(Locale.ROOT);
+        int noradId = NumberUtils.toInt(name, -1);
+        return conjunctionRepository.getConjunctionInfos(name, noradId, includeFormations, pageable);
     }
 
     @Transactional(readOnly = true)

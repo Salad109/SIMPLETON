@@ -434,6 +434,7 @@ th[aria-sort=descending] a::after {
 
 .toolbar input[type=search] {
     width: 24ch;
+    margin-right: 18px;
     padding: 4px 8px;
     background: var(--raised);
     border: 1px solid var(--rule);

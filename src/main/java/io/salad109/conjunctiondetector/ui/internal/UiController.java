@@ -64,9 +64,11 @@ public class UiController {
 
     @GetMapping("/conjunctions")
     public String conjunctions(@SortDefault(sort = "tca", direction = Sort.Direction.ASC) Pageable pageable,
+                               @RequestParam(defaultValue = "") String q,
                                @RequestParam(defaultValue = "false") boolean includeFormations,
                                Model model) {
-        model.addAttribute("page", conjunctionService.getConjunctions(withTiebreaker(pageable, "id"), includeFormations));
+        model.addAttribute("page", conjunctionService.getConjunctions(q, includeFormations, withTiebreaker(pageable, "id")));
+        model.addAttribute("q", q);
         model.addAttribute("includeFormations", includeFormations);
         model.addAttribute("scan", scanLogService.getRecent(1).stream().findFirst().orElse(null));
         addScanSettings(model);

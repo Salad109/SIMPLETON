@@ -5,6 +5,7 @@
 @import org.springframework.data.domain.Sort
 
 @param Page<ConjunctionInfo> page
+@param String q
 @param boolean includeFormations
 @param int thresholdKm
 @param int lookaheadHours
@@ -36,6 +37,8 @@
         <div class="toolbar">
             <form action="/conjunctions" method="get">
                 <input name="sort" value="${sort.getProperty()},${sort.isAscending() ? "asc" : "desc"}" type="hidden">
+                <input aria-label="Search by name or NORAD ID" id="search" name="q" placeholder="Name or NORAD ID"
+                       value="${q}" type="search">
                 <label><input id="formations" name="includeFormations" onchange="this.form.requestSubmit()"
                               checked="${includeFormations}" type="checkbox" value="true">Include pairs under 10 m/s</label>
             </form>
@@ -69,6 +72,10 @@
         @elseif(page.getTotalPages() > 0)
             <p class="toolbar">
                 <span>Nothing on this page. <a href="${View.link("page", 1)}">Go to page 1</a></span>
+            </p>
+        @elseif(!q.isBlank())
+            <p class="toolbar">
+                <span>Nothing matches${includeFormations ? "" : " above 10 m/s"}. <a href="${View.link("q", "")}">Clear the search</a></span>
             </p>
         @endif
     </div>
