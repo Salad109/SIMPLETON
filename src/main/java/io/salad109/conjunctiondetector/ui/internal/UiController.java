@@ -76,9 +76,12 @@ public class UiController {
 
     @GetMapping("/catalog")
     public String catalog(@SortDefault(sort = "noradCatId", direction = Sort.Direction.ASC) Pageable pageable,
+                          @RequestParam(defaultValue = "") String q,
                           Model model) {
         Pageable sorted = withTiebreaker(pageable, "noradCatId");
-        model.addAttribute("page", satelliteService.getBriefInfos(sorted));
+        model.addAttribute("page", satelliteService.getBriefInfos(q, sorted));
+        model.addAttribute("total", satelliteService.count());
+        model.addAttribute("q", q);
         model.addAttribute("sync", ingestionLogService.getRecent(1).stream().findFirst().orElse(null));
         addSort(model, sorted);
         return "catalog";

@@ -1,10 +1,12 @@
 package io.salad109.conjunctiondetector;
 
 import io.salad109.conjunctiondetector.ingestion.SyncResult;
+import io.salad109.conjunctiondetector.satellite.SatelliteBriefInfo;
 import io.salad109.conjunctiondetector.spacetrack.GpRecord;
 import io.salad109.conjunctiondetector.ui.internal.StatsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.web.client.ResourceAccessException;
 
 import java.io.IOException;
@@ -102,6 +104,26 @@ class SyncTest extends AbstractPipelineTest {
         SyncResult log = ingestionLogService.getRecent(1).getFirst();
         assertThat(log.objectsSkipped()).as("mismatched TLE counted as skipped").isEqualTo(1);
         assertThat(log.objectsInserted()).as("valid satellite still ingested").isEqualTo(1);
+    }
+
+    @Test
+    void searchFindsSatellitesByNameOrNoradId() throws IOException {
+        GpRecord mixedCase = buildGp(24946, "Iridium 33",
+                iridium33().epoch(), iridium33().tleLine1(), iridium33().tleLine2());
+        when(spaceTrackClient.fetchCatalog()).thenReturn(List.of(mixedCase, cosmos2251()));
+        ingestionService.sync();
+
+        assertThat(search("")).containsExactlyInAnyOrder("IRIDIUM 33", "COSMOS 2251");
+        assertThat(search(" iridium ")).as("any case, stored in caps").containsExactly("IRIDIUM 33");
+        assertThat(search("24946")).as("NORAD ID").containsExactly("IRIDIUM 33");
+        assertThat(search("2251")).as("number inside a name").containsExactly("COSMOS 2251");
+        assertThat(search("2494")).as("partial NORAD ID").isEmpty();
+        assertThat(search("99999999999")).as("too long for an ID").isEmpty();
+    }
+
+    private List<String> search(String query) {
+        return satelliteService.getBriefInfos(query, PageRequest.of(0, 10))
+                .map(SatelliteBriefInfo::objectName).getContent();
     }
 
     @Test

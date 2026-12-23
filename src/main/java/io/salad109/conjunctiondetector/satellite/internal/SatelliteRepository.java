@@ -65,8 +65,9 @@ public interface SatelliteRepository extends JpaRepository<Satellite, Integer> {
     @Query("SELECT new io.salad109.conjunctiondetector.satellite.SatelliteBriefInfo(" +
             "s.noradCatId, s.objectName, s.objectType, s.countryCode, s.perigeeKm, s.apogeeKm, " +
             "s.inclination, s.period, s.conjunctionCount) " +
-            "FROM Satellite s")
-    Page<SatelliteBriefInfo> getSatelliteBriefInfos(Pageable pageable);
+            "FROM Satellite s " +
+            "WHERE :name = '' OR s.objectName LIKE CONCAT('%', :name, '%') OR s.noradCatId = :noradId")
+    Page<SatelliteBriefInfo> getSatelliteBriefInfos(String name, int noradId, Pageable pageable);
 
     @SuppressWarnings("SqlWithoutWhere")
     @Modifying

@@ -6,7 +6,7 @@
 <header class="top with-field">
     <nav th:replace="~{fragments/nav :: nav('catalog')}"></nav>
     <div>
-        <h1><th:block th:text="${#numbers.formatInteger(page.totalElements, 1, 'COMMA')}">32,466</th:block>
+        <h1><th:block th:text="${#numbers.formatInteger(total, 1, 'COMMA')}">32,466</th:block>
             objects tracked</h1>
         <p class="lede">Not everything ever launched: only objects still in orbit whose Space-Track data is under 10 days old
             and good enough to predict where they will be.</p>
@@ -27,6 +27,11 @@
     <div hx-boost="true" hx-indicator="#results" hx-select="#results" hx-swap="outerHTML show:none" hx-target="#results"
          id="results">
         <div class="toolbar">
+            <form action="/catalog" method="get">
+                <input name="sort" th:value="${sortField + ',' + sortDir}" type="hidden">
+                <input aria-label="Search by name or NORAD ID" id="search" name="q" placeholder="Name or NORAD ID"
+                       th:value="${q}" type="search">
+            </form>
             <form th:replace="~{fragments/pager :: pager('/catalog', 'top')}"></form>
         </div>
 
@@ -34,15 +39,15 @@
             <table class="linked">
                 <thead>
                 <tr>
-                    <th th:replace="~{fragments/sortable-th :: sortableTh('/catalog', 'noradCatId', 'NORAD ID', false, 'asc')}"></th>
+                    <th th:replace="~{fragments/sortable-th :: sortableTh('noradCatId', 'NORAD ID', false, 'asc')}"></th>
                     <th>Name</th>
                     <th>Type</th>
                     <th>Country</th>
-                    <th th:replace="~{fragments/sortable-th :: sortableTh('/catalog', 'perigeeKm', 'Perigee (km)', true, 'asc')}"></th>
-                    <th th:replace="~{fragments/sortable-th :: sortableTh('/catalog', 'apogeeKm', 'Apogee (km)', true, 'asc')}"></th>
-                    <th th:replace="~{fragments/sortable-th :: sortableTh('/catalog', 'inclination', 'Inclination', true, 'asc')}"></th>
-                    <th th:replace="~{fragments/sortable-th :: sortableTh('/catalog', 'period', 'Period (min)', true, 'asc')}"></th>
-                    <th th:replace="~{fragments/sortable-th :: sortableTh('/catalog', 'conjunctionCount', 'Conjunctions', true, 'desc')}"></th>
+                    <th th:replace="~{fragments/sortable-th :: sortableTh('perigeeKm', 'Perigee (km)', true, 'asc')}"></th>
+                    <th th:replace="~{fragments/sortable-th :: sortableTh('apogeeKm', 'Apogee (km)', true, 'asc')}"></th>
+                    <th th:replace="~{fragments/sortable-th :: sortableTh('inclination', 'Inclination', true, 'asc')}"></th>
+                    <th th:replace="~{fragments/sortable-th :: sortableTh('period', 'Period (min)', true, 'asc')}"></th>
+                    <th th:replace="~{fragments/sortable-th :: sortableTh('conjunctionCount', 'Conjunctions', true, 'desc')}"></th>
                 </tr>
                 </thead>
                 <tbody hx-boost="false">
@@ -74,8 +79,11 @@
             </table>
         </div>
 
+        <p class="toolbar" th:if="${page.totalPages == 0 and !q.isBlank()}">
+            <span>Nothing matches. <a href="/catalog">Clear the search</a></span>
+        </p>
         <p class="toolbar" th:if="${page.empty and page.totalPages > 0}">
-            <span>Nothing on this page. <a href="/catalog">Go to page 1</a></span>
+            <span>Nothing on this page. <a th:href="${first}" th:with="first=${@links.with('page', 1)}">Go to page 1</a></span>
         </p>
         <div class="toolbar" th:unless="${page.empty}">
             <form th:replace="~{fragments/pager :: pager('/catalog', 'bottom')}"></form>

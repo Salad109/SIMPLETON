@@ -38,14 +38,14 @@
             <table class="linked">
                 <thead>
                 <tr>
-                    <th th:replace="~{fragments/sortable-th :: sortableTh('/conjunctions', 'tca', 'Closest approach (UTC)', false, 'asc')}"></th>
+                    <th th:replace="~{fragments/sortable-th :: sortableTh('tca', 'Closest approach (UTC)', false, 'asc')}"></th>
                     <th>Object 1</th>
                     <th>Type</th>
                     <th>Object 2</th>
                     <th>Type</th>
-                    <th th:replace="~{fragments/sortable-th :: sortableTh('/conjunctions', 'missDistanceKm', 'Miss (km)', true, 'asc')}"></th>
-                    <th th:replace="~{fragments/sortable-th :: sortableTh('/conjunctions', 'relativeVelocityMS', 'Speed (m/s)', true, 'desc')}"></th>
-                    <th th:replace="~{fragments/sortable-th :: sortableTh('/conjunctions', 'collisionProbability', 'Estimated Pc', true, 'desc')}"></th>
+                    <th th:replace="~{fragments/sortable-th :: sortableTh('missDistanceKm', 'Miss (km)', true, 'asc')}"></th>
+                    <th th:replace="~{fragments/sortable-th :: sortableTh('relativeVelocityMS', 'Speed (m/s)', true, 'desc')}"></th>
+                    <th th:replace="~{fragments/sortable-th :: sortableTh('collisionProbability', 'Estimated Pc', true, 'desc')}"></th>
                 </tr>
                 </thead>
                 <tbody hx-boost="false">
@@ -55,7 +55,7 @@
         </div>
 
         <p class="toolbar" th:if="${page.empty and page.totalPages > 0}">
-            <span>Nothing on this page. <a href="/conjunctions">Go to page 1</a></span>
+            <span>Nothing on this page. <a th:href="${first}" th:with="first=${@links.with('page', 1)}">Go to page 1</a></span>
         </p>
         <div class="toolbar" th:unless="${page.empty}">
             <form th:replace="~{fragments/pager :: pager('/conjunctions', 'bottom')}"></form>

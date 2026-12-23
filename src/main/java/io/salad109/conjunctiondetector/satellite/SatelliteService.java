@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -67,8 +68,10 @@ public class SatelliteService {
     }
 
     @Transactional(readOnly = true)
-    public Page<SatelliteBriefInfo> getBriefInfos(Pageable pageable) {
-        return satelliteRepository.getSatelliteBriefInfos(pageable);
+    public Page<SatelliteBriefInfo> getBriefInfos(String query, Pageable pageable) {
+        String name = query.strip().toUpperCase(Locale.ROOT);
+        int noradId = name.matches("[0-9]{1,9}") ? Integer.parseInt(name) : -1;
+        return satelliteRepository.getSatelliteBriefInfos(name, noradId, pageable);
     }
 
     @Transactional

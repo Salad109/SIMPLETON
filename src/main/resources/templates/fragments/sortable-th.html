@@ -1,8 +1,9 @@
 <!-- first: the direction the first click sorts in. -->
 <th th:attr="aria-sort=${sortField != field ? null : (sortDir == 'asc' ? 'ascending' : 'descending')}"
     th:class="${num ? 'num' : null}"
-    th:fragment="sortableTh(path, field, label, num, first)"
+    th:fragment="sortableTh(field, label, num, first)"
     xmlns:th="http://www.thymeleaf.org"><a
         th:id="|sort-${field}|"
-        th:href="@{${path}(sort=${field + ',' + (sortField != field ? first : (sortDir == 'asc' ? 'desc' : 'asc'))})} + ${includeFormations == true ? '&includeFormations=true' : ''}"
+        th:href="${link}"
+        th:with="link=${@links.with('sort', field + ',' + (sortField != field ? first : (sortDir == 'asc' ? 'desc' : 'asc')))}"
         th:text="${label}">Label</a></th>

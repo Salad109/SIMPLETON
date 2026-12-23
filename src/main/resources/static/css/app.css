@@ -432,6 +432,13 @@ th[aria-sort=descending] a::after {
     vertical-align: -3px;
 }
 
+.toolbar input[type=search] {
+    width: 24ch;
+    padding: 4px 8px;
+    background: var(--raised);
+    border: 1px solid var(--rule);
+}
+
 .pager {
     display: flex;
     align-items: center;

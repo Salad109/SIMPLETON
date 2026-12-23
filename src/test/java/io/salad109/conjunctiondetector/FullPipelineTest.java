@@ -46,7 +46,7 @@ class FullPipelineTest extends AbstractPipelineTest {
                     .isCloseTo(11700, offset(1000.0));
         });
 
-        List<SatelliteBriefInfo> sats = satelliteService.getBriefInfos(PageRequest.of(0, 10)).getContent();
+        List<SatelliteBriefInfo> sats = satelliteService.getBriefInfos("", PageRequest.of(0, 10)).getContent();
         assertThat(sats).hasSize(2).allSatisfy(s ->
                 assertThat(s.conjunctions()).as("sat %d conjunction_count", s.noradCatId())
                         .isGreaterThanOrEqualTo(1));

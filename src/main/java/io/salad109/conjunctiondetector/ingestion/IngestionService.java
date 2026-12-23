@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Slf4j
@@ -159,7 +160,7 @@ public class IngestionService {
     }
 
     private void updateSatellite(Satellite sat, GpRecord gp) {
-        sat.setObjectName(gp.objectName());
+        sat.setObjectName(gp.objectName() == null ? null : gp.objectName().toUpperCase(Locale.ROOT)); // Catalog search compares against caps
         sat.setObjectId(gp.objectId());
         sat.setObjectType(gp.objectType());
         sat.setClassificationType(gp.classificationType());
