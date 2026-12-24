@@ -19,17 +19,24 @@
 @template.fragments.head(title = "Conjunctions")
 <body>
 
-<header class="top">
+<header class="top with-field">
     @template.fragments.nav(activePage = "conjunctions")
-    <h1>Conjunctions</h1>
-    @if(scan == null)
-        <p class="lede">No scan has finished yet.</p>
-    @else
-        <p class="lede">
-            Every pair predicted to pass within ${thresholdKm} km of each other in the ${lookaheadHours} hours from
-            ${View.minute(scan.startedAt())} UTC. That scan compared ${View.count(scan.satellitesScanned())} objects in
-            ${scan.durationMs() / 1000} seconds.
-        </p>
+    <div>
+        <h1>Conjunctions</h1>
+        @if(scan == null)
+            <p class="lede">No scan has finished yet.</p>
+        @else
+            <p class="lede">
+                Every pair predicted to pass within ${thresholdKm} km of each other in the ${lookaheadHours} hours from
+                ${View.minute(scan.startedAt())} UTC. That scan compared ${View.count(scan.satellitesScanned())} objects
+                in ${scan.durationMs() / 1000} seconds.
+            </p>
+            <p class="lede">Each dot is one pair: how fast they pass each other, and how far apart. Click one to see its
+                orbits.</p>
+        @endif
+    </div>
+    @if(scan != null)
+        <div class="field" data-field="conjunctions"></div>
     @endif
 </header>
 
@@ -87,6 +94,7 @@
 </main>
 
 @template.fragments.footer()
+<script src="/js/field.js"></script>
 <script src="/vendor/htmx.min.js"></script>
 </body>
 </html>
