@@ -55,14 +55,18 @@ public class StatsService {
         );
     }
 
-    @Cacheable(cacheNames = "stats", key = "'conjunction-points'")
-    public List<ConjunctionPoint> getConjunctionPoints() {
-        return conjunctionService.getPoints();
+    // Only the unfiltered dots are cached, or every search anyone types would stay in memory
+    @Cacheable(cacheNames = "stats", key = "'conjunction-points'",
+            condition = "#q.isEmpty() and #type.isEmpty() and !#hideStarlink and !#includeFormations")
+    public List<ConjunctionPoint> getConjunctionPoints(String q, String type, boolean hideStarlink,
+                                                       boolean includeFormations) {
+        return conjunctionService.getPoints(q, type, hideStarlink, includeFormations);
     }
 
-    @Cacheable(cacheNames = "stats", key = "'orbit-points'")
-    public List<OrbitPoint> getOrbitPoints() {
-        return satelliteService.getOrbitPoints();
+    @Cacheable(cacheNames = "stats", key = "'orbit-points'",
+            condition = "#q.isEmpty() and #type.isEmpty() and #orbit.isEmpty() and !#withConjunctions")
+    public List<OrbitPoint> getOrbitPoints(String q, String type, String orbit, boolean withConjunctions) {
+        return satelliteService.getOrbitPoints(q, type, orbit, withConjunctions);
     }
 
     @CacheEvict(value = "stats", allEntries = true)

@@ -75,6 +75,8 @@ class FullPipelineTest extends AbstractPipelineTest {
     }
 
     private long filter(String type, boolean hideStarlink) {
-        return conjunctionService.getConjunctions("", type, hideStarlink, false, PageRequest.of(0, 10)).getTotalElements();
+        long rows = conjunctionService.getConjunctions("", type, hideStarlink, false, PageRequest.of(0, 10)).getTotalElements();
+        assertThat(conjunctionService.getPoints("", type, hideStarlink, false)).as("one dot per row").hasSize((int) rows);
+        return rows;
     }
 }

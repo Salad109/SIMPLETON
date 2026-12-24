@@ -1,6 +1,7 @@
 package io.salad109.conjunctiondetector;
 
 import io.salad109.conjunctiondetector.ingestion.SyncResult;
+import io.salad109.conjunctiondetector.satellite.OrbitPoint;
 import io.salad109.conjunctiondetector.satellite.SatelliteBriefInfo;
 import io.salad109.conjunctiondetector.spacetrack.GpRecord;
 import io.salad109.conjunctiondetector.ui.internal.StatsService;
@@ -131,7 +132,8 @@ class SyncTest extends AbstractPipelineTest {
         when(spaceTrackClient.fetchCatalog()).thenReturn(List.of(iridium33(), cosmos2251()));
         ingestionService.sync();
         jdbcTemplate.update("""
-                UPDATE satellite SET object_type = 'DEBRIS', perigee_km = 35700, apogee_km = 35800, conjunction_count = 1
+                UPDATE satellite SET object_type = 'DEBRIS', perigee_km = 35700, apogee_km = 35800, inclination = 0.1,
+                    conjunction_count = 1
                 WHERE norad_cat_id = 24946
                 """);
 
@@ -143,8 +145,11 @@ class SyncTest extends AbstractPipelineTest {
     }
 
     private List<String> filter(String type, String orbit, boolean withConjunctions) {
-        return satelliteService.getBriefInfos("", type, orbit, withConjunctions, PageRequest.of(0, 10))
+        List<String> names = satelliteService.getBriefInfos("", type, orbit, withConjunctions, PageRequest.of(0, 10))
                 .map(SatelliteBriefInfo::objectName).getContent();
+        assertThat(satelliteService.getOrbitPoints("", type, orbit, withConjunctions)).as("one dot per row")
+                .extracting(OrbitPoint::name).containsExactlyInAnyOrderElementsOf(names);
+        return names;
     }
 
     @Test

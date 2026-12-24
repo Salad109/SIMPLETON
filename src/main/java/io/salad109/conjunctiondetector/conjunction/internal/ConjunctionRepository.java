@@ -42,10 +42,9 @@ public interface ConjunctionRepository extends JpaRepository<Conjunction, Long> 
             FROM Conjunction c
             JOIN Satellite s1 ON c.object1NoradId = s1.noradCatId
             JOIN Satellite s2 ON c.object2NoradId = s2.noradCatId
-            WHERE c.relativeVelocityMS > 10
-            ORDER BY c.id
-            """)
-    List<ConjunctionPoint> getPoints();
+            """ + SEARCH + "ORDER BY c.id")
+    List<ConjunctionPoint> getPoints(String name, int noradId, String type, boolean hideStarlink,
+                                     boolean includeFormations);
 
     @Query(value = """
             SELECT c.id, c.missDistanceKm, c.tca, c.relativeVelocityMS, c.collisionProbability,

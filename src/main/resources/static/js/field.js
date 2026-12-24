@@ -1,4 +1,4 @@
-// Draws every conjunction or every orbit as one dot.
+// Draws conjunctions or orbits as one dot each, only those matching the filters in the page URL.
 (() => {
     'use strict';
 
@@ -44,7 +44,7 @@
         parent.append(el);
     }
 
-    async function setup(host) {
+    function setup(host) {
         const field = FIELDS[host.dataset.field];
         for (const [v, label] of field.xTicks) place(host, 'tick x', label, field.x(v), null);
         for (const [v, label] of field.yTicks) place(host, 'tick y', label, null, field.y(v));
@@ -60,22 +60,35 @@
 
         const canvas = document.createElement('canvas');
         host.prepend(canvas);
-        const response = await fetch(field.url);
-        if (!response.ok) return;
-        const points = await response.json();
-        const [xs, ys] = field.columns.map(name => points.map(p => p[name]));
-        const rows = points.length;
         const ctx = canvas.getContext('2d');
-        let frame;
+        let points = [], xs = [], ys = [];
+        let wanted, frame;
+
+        async function load(ms) {
+            const filters = new URLSearchParams([...new URLSearchParams(location.search)]
+                .filter(([name, value]) => value && name !== 'sort' && name !== 'page')).toString();
+            const url = field.url + (filters && '?' + filters);
+            if (url === wanted) return;
+            wanted = url;
+            const loaded = await fetch(url).then(r => r.ok ? r.json() : []).catch(() => []);
+            if (url !== wanted) return; // The filters changed again in the meantime
+            points = loaded;
+            [xs, ys] = field.columns.map(name => points.map(p => p[name]));
+            pick(-1);
+            draw(ms);
+        }
 
         function draw(ms) {
             cancelAnimationFrame(frame);
             const dpr = window.devicePixelRatio || 1;
             const w = canvas.width = Math.round(canvas.clientWidth * dpr);
             const h = canvas.height = Math.round(canvas.clientHeight * dpr);
-            const size = 1.25 * dpr;
+            const rows = points.length;
+            // Fewer dots are drawn bigger and more solid
+            const boost = Math.min(Math.max(90 / Math.sqrt(rows), 1), 3.2);
+            const size = 1.25 * boost * dpr;
             ctx.fillStyle = getComputedStyle(host).getPropertyValue('--obj1');
-            ctx.globalAlpha = field.alpha;
+            ctx.globalAlpha = Math.min(field.alpha * boost, 1);
             const start = performance.now();
             let i = 0;
             (function chunk() {
@@ -113,7 +126,7 @@
             const box = canvas.getBoundingClientRect();
             const px = event.clientX - box.left, py = event.clientY - box.top;
             let best = -1, bestSq = 11 * 11;
-            for (let i = 0; i < rows; i++) {
+            for (let i = 0; i < points.length; i++) {
                 const dx = field.x(xs[i]) * box.width - px;
                 if (dx > 11 || dx < -11) continue;
                 const dy = (1 - field.y(ys[i])) * box.height - py;
@@ -145,12 +158,11 @@
 
         // The first drawing develops over a second; redraws are immediate
         const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let first = true;
+        load(still ? 0 : 1000);
         document.addEventListener('themechange', () => draw(0));
-        new ResizeObserver(() => {
-            draw(first && !still ? 1000 : 0);
-            first = false;
-        }).observe(host);
+        new ResizeObserver(() => draw(0)).observe(host);
+        document.body.addEventListener('htmx:pushedIntoHistory', () => load(0));
+        window.addEventListener('popstate', () => load(0));
     }
 
     document.querySelectorAll('.field').forEach(setup);

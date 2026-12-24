@@ -114,8 +114,11 @@ public class ConjunctionService {
     }
 
     @Transactional(readOnly = true)
-    public List<ConjunctionPoint> getPoints() {
-        return conjunctionRepository.getPoints();
+    public List<ConjunctionPoint> getPoints(String query, String type, boolean hideStarlink,
+                                            boolean includeFormations) {
+        String name = query.strip().toUpperCase(Locale.ROOT);
+        int noradId = NumberUtils.toInt(name, -1);
+        return conjunctionRepository.getPoints(name, noradId, type, hideStarlink, includeFormations);
     }
 
     @Transactional(readOnly = true)

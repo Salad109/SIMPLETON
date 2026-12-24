@@ -64,8 +64,10 @@ public class SatelliteService {
     }
 
     @Transactional(readOnly = true)
-    public List<OrbitPoint> getOrbitPoints() {
-        return satelliteRepository.getOrbitPoints();
+    public List<OrbitPoint> getOrbitPoints(String query, String type, String orbit, boolean withConjunctions) {
+        String name = query.strip().toUpperCase(Locale.ROOT);
+        int noradId = NumberUtils.toInt(name, -1);
+        return satelliteRepository.getOrbitPoints(name, noradId, type, orbit, withConjunctions);
     }
 
     @Transactional(readOnly = true)

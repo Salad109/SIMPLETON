@@ -118,13 +118,19 @@ public class UiController {
 
     @GetMapping("/points/conjunctions")
     @ResponseBody
-    public List<ConjunctionPoint> conjunctionPoints() {
-        return statsService.getConjunctionPoints();
+    public List<ConjunctionPoint> conjunctionPoints(@RequestParam(defaultValue = "") String q,
+                                                    @RequestParam(defaultValue = "") String type,
+                                                    @RequestParam(defaultValue = "false") boolean hideStarlink,
+                                                    @RequestParam(defaultValue = "false") boolean includeFormations) {
+        return statsService.getConjunctionPoints(q, type, hideStarlink, includeFormations);
     }
 
     @GetMapping("/points/orbits")
     @ResponseBody
-    public List<OrbitPoint> orbitPoints() {
-        return statsService.getOrbitPoints();
+    public List<OrbitPoint> orbitPoints(@RequestParam(defaultValue = "") String q,
+                                        @RequestParam(defaultValue = "") String type,
+                                        @RequestParam(defaultValue = "") String orbit,
+                                        @RequestParam(defaultValue = "false") boolean withConjunctions) {
+        return statsService.getOrbitPoints(q, type, orbit, withConjunctions);
     }
 }
