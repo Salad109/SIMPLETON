@@ -3,7 +3,9 @@ package io.salad109.conjunctiondetector.satellite;
 import io.salad109.conjunctiondetector.satellite.internal.SatelliteRepository;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -76,6 +78,12 @@ public class SatelliteService {
         String name = query.strip().toUpperCase(Locale.ROOT);
         int noradId = NumberUtils.toInt(name, -1);
         return satelliteRepository.getSatelliteBriefInfos(name, noradId, type, orbit, withConjunctions, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<SatelliteBriefInfo> getSameLaunch(String objectId) {
+        if (objectId == null || !objectId.contains("-")) return Page.empty();
+        return getBriefInfos(objectId.substring(0, 8), "", "", false, PageRequest.of(0, 7, Sort.by("noradCatId")));
     }
 
     @Transactional

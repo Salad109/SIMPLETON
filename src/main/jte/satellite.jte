@@ -1,10 +1,13 @@
 @import io.salad109.conjunctiondetector.conjunction.ConjunctionInfo
+@import io.salad109.conjunctiondetector.satellite.SatelliteBriefInfo
 @import io.salad109.conjunctiondetector.satellite.SatelliteDetails
 @import io.salad109.conjunctiondetector.ui.internal.View
+@import org.springframework.data.domain.Page
 @import java.util.List
 
 @param SatelliteDetails satellite
 @param List<ConjunctionInfo> conjunctions
+@param Page<SatelliteBriefInfo> sameLaunch
 <!DOCTYPE html>
 <html lang="en">
 @template.fragments.head(title = satellite.objectName())
@@ -65,6 +68,18 @@
         </dl>
         <pre class="tle">${satellite.tleLine1()}
 ${satellite.tleLine2()}</pre>
+        @if(sameLaunch.getTotalElements() > 1)
+            <h2>Filed under the same launch (${View.count(sameLaunch.getTotalElements() - 1)})</h2>
+            <ul class="launched">
+                @for(SatelliteBriefInfo other : sameLaunch.stream().filter(s -> s.noradCatId() != satellite.noradCatId()).limit(6).toList())
+                    <li><a href="/satellites/${other.noradCatId()}">${other.objectName()}</a>
+                        <span class="norad">${other.noradCatId()}</span></li>
+                @endfor
+            </ul>
+            @if(sameLaunch.getTotalElements() > 7)
+                <a href="/catalog?q=${satellite.objectId().substring(0, 8)}">and ${View.count(sameLaunch.getTotalElements() - 7)} more</a>
+            @endif
+        @endif
     </div>
     <div class="field" data-field="orbits">
         @if(satellite.apogeeKm() != null && satellite.inclination() != null)

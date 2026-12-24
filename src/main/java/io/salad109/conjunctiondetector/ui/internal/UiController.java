@@ -5,6 +5,7 @@ import io.salad109.conjunctiondetector.conjunction.ConjunctionService;
 import io.salad109.conjunctiondetector.conjunction.ScanLogService;
 import io.salad109.conjunctiondetector.ingestion.IngestionLogService;
 import io.salad109.conjunctiondetector.satellite.OrbitPoint;
+import io.salad109.conjunctiondetector.satellite.SatelliteDetails;
 import io.salad109.conjunctiondetector.satellite.SatelliteService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
@@ -106,7 +107,9 @@ public class UiController {
 
     @GetMapping("/satellites/{noradId}")
     public String satellite(@PathVariable int noradId, Model model) {
-        model.addAttribute("satellite", satelliteService.getDetailsByCatalogId(noradId));
+        SatelliteDetails satellite = satelliteService.getDetailsByCatalogId(noradId);
+        model.addAttribute("satellite", satellite);
+        model.addAttribute("sameLaunch", satelliteService.getSameLaunch(satellite.objectId()));
         model.addAttribute("conjunctions", conjunctionService.getConjunctionInfosByNoradId(noradId));
         return "satellite";
     }

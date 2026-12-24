@@ -23,14 +23,17 @@ public interface SatelliteRepository extends JpaRepository<Satellite, Integer> {
     String GEO = "s.apogeeKm BETWEEN 35000 AND 37000 AND s.perigeeKm > 2000";
 
     String SEARCH = """
-            WHERE (:name = '' OR s.objectName LIKE CONCAT('%', :name, '%') OR s.noradCatId = :noradId)
+            WHERE (:name = ''
+                OR s.objectName LIKE CONCAT('%', :name, '%')
+                OR s.noradCatId = :noradId
+                OR (:name LIKE '____-___%' AND s.objectId LIKE CONCAT(:name, '%')))
               AND (:type = '' OR s.objectType = :type)
               AND (:withConjunctions = false OR s.conjunctionCount > 0)
               AND (:orbit = ''
             """ +
-            " OR :orbit = 'LEO' AND " + LEO +
-            " OR :orbit = 'MEO' AND " + MEO +
-            " OR :orbit = 'GEO' AND " + GEO + ")";
+            " OR (:orbit = 'LEO' AND " + LEO + ")" +
+            " OR (:orbit = 'MEO' AND " + MEO + ")" +
+            " OR (:orbit = 'GEO' AND " + GEO + "))";
 
     long countByObjectType(String objectType);
 
