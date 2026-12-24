@@ -11,8 +11,9 @@ import org.apache.commons.lang3.time.StopWatch;
 import org.orekit.propagation.analytical.tle.TLE;
 import org.orekit.propagation.analytical.tle.TLEPropagator;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.IOException;
 import java.time.Clock;
@@ -30,17 +31,20 @@ public class IngestionService {
     private final SpaceTrackClient spaceTrackClient;
     private final SatelliteService satelliteService;
     private final IngestionLogService ingestionLogService;
+    private final TransactionTemplate transactionTemplate;
     private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
 
     public IngestionService(SpaceTrackClient spaceTrackClient,
                             SatelliteService satelliteService,
                             IngestionLogService ingestionLogService,
+                            TransactionTemplate transactionTemplate,
                             ApplicationEventPublisher eventPublisher,
                             Clock clock) {
         this.spaceTrackClient = spaceTrackClient;
         this.satelliteService = satelliteService;
         this.ingestionLogService = ingestionLogService;
+        this.transactionTemplate = transactionTemplate;
         this.eventPublisher = eventPublisher;
         this.clock = clock;
     }
@@ -48,7 +52,6 @@ public class IngestionService {
     /**
      * Perform a full catalog sync from Space-Track.
      */
-    @Transactional
     public void sync() {
         log.info("Starting catalog sync...");
         StopWatch stopWatch = StopWatch.createStarted();
@@ -56,15 +59,16 @@ public class IngestionService {
 
         try {
             List<GpRecord> records = spaceTrackClient.fetchCatalog();
-            ProcessingResult processingResult = processRecords(records);
-            SyncResult syncResult = new SyncResult(startedAt,
-                    processingResult.created(),
-                    processingResult.updated(),
-                    processingResult.unchanged(),
-                    processingResult.skipped(),
-                    processingResult.deleted(),
-                    true);
-            ingestionLogService.saveIngestionLog(syncResult, null);
+            ProcessingResult processingResult = transactionTemplate.execute(_ -> {
+                ProcessingResult result = processRecords(records);
+                ingestionLogService.saveSuccess(startedAt,
+                        result.created(),
+                        result.updated(),
+                        result.unchanged(),
+                        result.skipped(),
+                        result.deleted());
+                return result;
+            });
 
             stopWatch.stop();
             log.info("Sync completed in {}ms. {} created, {} updated, {} unchanged, {} skipped, {} deleted",
@@ -75,8 +79,8 @@ public class IngestionService {
                     processingResult.skipped(),
                     processingResult.deleted());
         } catch (IOException | RuntimeException e) {
-            SyncResult failedSyncResult = new SyncResult(startedAt, 0, 0, 0, 0, 0, false);
-            ingestionLogService.saveIngestionLog(failedSyncResult, e.getMessage());
+            ingestionLogService.saveFailure(startedAt,
+                    NestedExceptionUtils.getMostSpecificCause(e).getMessage());
 
             throw new IllegalStateException("Failed synchronizing with Space-Track API", e);
         } finally {

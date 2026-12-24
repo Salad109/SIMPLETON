@@ -26,16 +26,31 @@ public class ScanLogService {
         return scanLogRepository.findRecent(PageRequest.of(0, n));
     }
 
-    // Joins the scan's transaction. A second connection may never come
     @Transactional
-    void saveScanLog(OffsetDateTime startedAt, long durationMs, int satellitesScanned, int conjunctionsDetected) {
+    void saveSuccess(OffsetDateTime startedAt, long durationMs, int satellitesScanned, int conjunctionsDetected) {
         scanLogRepository.save(new ScanLog(
                 null,
                 startedAt,
                 OffsetDateTime.now(clock),
                 durationMs,
                 satellitesScanned,
-                conjunctionsDetected
+                conjunctionsDetected,
+                true,
+                null
+        ));
+    }
+
+    @Transactional
+    void saveFailure(OffsetDateTime startedAt, long durationMs, String errorMessage) {
+        scanLogRepository.save(new ScanLog(
+                null,
+                startedAt,
+                OffsetDateTime.now(clock),
+                durationMs,
+                0,
+                0,
+                false,
+                errorMessage
         ));
     }
 }

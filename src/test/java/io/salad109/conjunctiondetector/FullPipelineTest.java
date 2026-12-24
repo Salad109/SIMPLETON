@@ -70,6 +70,23 @@ class FullPipelineTest extends AbstractPipelineTest {
         assertThat(scanLog.durationMs()).isNotNegative();
     }
 
+    @Test
+    void failedScanIsLoggedAndKeepsOldResults() throws IOException {
+        when(spaceTrackClient.fetchCatalog()).thenReturn(List.of(iridium33(), cosmos2251()));
+        ingestionService.sync();
+        conjunctionService.findConjunctions();
+        List<ConjunctionInfo> before = conjunctionService.getConjunctionInfosByNoradId(24946);
+
+        // The next success row reuses ID 1 and fails, after the new conjunctions are already in
+        jdbcTemplate.execute("ALTER SEQUENCE scan_log_id_seq RESTART");
+        assertThatThrownBy(() -> conjunctionService.findConjunctions()).hasMessageContaining("scan_log_pkey");
+
+        assertThat(conjunctionService.getConjunctionInfosByNoradId(24946)).isNotEmpty().isEqualTo(before);
+        assertThat(jdbcTemplate.queryForObject("SELECT error_message FROM scan_log WHERE NOT successful", String.class))
+                .contains("scan_log_pkey");
+        assertThat(scanLogService.getRecent(10)).as("failed scan left out").hasSize(1);
+    }
+
     private long search(String query) {
         return conjunctionService.getConjunctions(query, "", false, false, PageRequest.of(0, 10)).getTotalElements();
     }

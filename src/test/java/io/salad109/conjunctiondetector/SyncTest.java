@@ -173,9 +173,21 @@ class SyncTest extends AbstractPipelineTest {
     }
 
     @Test
+    void syncFailureAtCommitIsNotLoggedAsSuccess() throws IOException {
+        // Updates are only written at commit, where this name doesn't fit its column
+        GpRecord tooLong = buildGp(24946, "X".repeat(100),
+                iridium33().epoch().plusHours(1), iridium33().tleLine1(), iridium33().tleLine2());
+        when(spaceTrackClient.fetchCatalog()).thenReturn(List.of(iridium33()), List.of(tooLong));
+        ingestionService.sync();
+
+        assertThatThrownBy(() -> ingestionService.sync()).isInstanceOf(IllegalStateException.class);
+
+        assertThat(ingestionLogService.getRecent(10)).extracting(SyncResult::successful)
+                .containsExactlyInAnyOrder(true, false);
+    }
+
+    @Test
     void syncFailureFromRestClientExceptionIsLoggedAndPropagated() throws IOException {
-        // The real-world failure class (4xx/5xx/network) is unchecked RestClientException,
-        // which the old IOException-only catch missed entirely.
         when(spaceTrackClient.fetchCatalog())
                 .thenThrow(new ResourceAccessException("Space-Track connection refused"));
         long before = satelliteService.count();

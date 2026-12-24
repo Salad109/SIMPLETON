@@ -33,4 +33,10 @@ public class ScanLog {
 
     @Column(name = "conjunctions_detected")
     private int conjunctionsDetected;
+
+    @Column(name = "successful")
+    private boolean successful;
+
+    @Column(name = "error_message")
+    private String errorMessage;
 }

@@ -12,6 +12,7 @@ public interface ScanLogRepository extends JpaRepository<ScanLog, Integer> {
     @Query("""
             SELECT s.startedAt, s.durationMs, s.satellitesScanned, s.conjunctionsDetected
             FROM ScanLog s
+            WHERE s.successful = true
             ORDER BY s.startedAt DESC
             """)
     List<ScanResult> findRecent(Pageable pageable);

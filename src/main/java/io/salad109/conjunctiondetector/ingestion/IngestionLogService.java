@@ -4,7 +4,6 @@ import io.salad109.conjunctiondetector.ingestion.internal.IngestionLog;
 import io.salad109.conjunctiondetector.ingestion.internal.IngestionLogRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
@@ -27,21 +26,35 @@ public class IngestionLogService {
         return ingestionLogRepository.findRecent(PageRequest.of(0, n));
     }
 
-    /**
-     * Save an ingestion log entry in a new transaction. REQUIRES_NEW ensures log isn't rolled back if sync fails.
-     */
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    void saveIngestionLog(SyncResult syncResult, String errorMessage) {
+    @Transactional
+    void saveSuccess(OffsetDateTime startedAt, int objectsInserted, int objectsUpdated, int objectsUnchanged,
+                     int objectsSkipped, int objectsDeleted) {
         ingestionLogRepository.save(new IngestionLog(
                 null,
-                syncResult.startedAt(),
+                startedAt,
                 OffsetDateTime.now(clock),
-                syncResult.objectsInserted(),
-                syncResult.objectsUpdated(),
-                syncResult.objectsUnchanged(),
-                syncResult.objectsSkipped(),
-                syncResult.objectsDeleted(),
-                syncResult.successful(),
+                objectsInserted,
+                objectsUpdated,
+                objectsUnchanged,
+                objectsSkipped,
+                objectsDeleted,
+                true,
+                null
+        ));
+    }
+
+    @Transactional
+    void saveFailure(OffsetDateTime startedAt, String errorMessage) {
+        ingestionLogRepository.save(new IngestionLog(
+                null,
+                startedAt,
+                OffsetDateTime.now(clock),
+                0,
+                0,
+                0,
+                0,
+                0,
+                false,
                 errorMessage
         ));
     }

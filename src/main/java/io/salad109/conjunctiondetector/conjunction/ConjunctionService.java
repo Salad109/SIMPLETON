@@ -11,11 +11,13 @@ import org.apache.commons.lang3.time.StopWatch;
 import org.orekit.propagation.analytical.tle.TLEPropagator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Clock;
@@ -36,6 +38,7 @@ public class ConjunctionService {
     private final ScanService scanService;
     private final CollisionProbabilityService collisionProbabilityService;
     private final ScanLogService scanLogService;
+    private final TransactionTemplate transactionTemplate;
     private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
 
@@ -60,6 +63,7 @@ public class ConjunctionService {
                               ScanService scanService,
                               CollisionProbabilityService collisionProbabilityService,
                               ScanLogService scanLogService,
+                              TransactionTemplate transactionTemplate,
                               ApplicationEventPublisher eventPublisher,
                               Clock clock) {
         this.satelliteService = satelliteService;
@@ -68,6 +72,7 @@ public class ConjunctionService {
         this.scanService = scanService;
         this.collisionProbabilityService = collisionProbabilityService;
         this.scanLogService = scanLogService;
+        this.transactionTemplate = transactionTemplate;
         this.eventPublisher = eventPublisher;
         this.clock = clock;
     }
@@ -126,12 +131,23 @@ public class ConjunctionService {
         return conjunctionRepository.countActive();
     }
 
-    @Transactional
     public void findConjunctions() {
         StopWatch stopWatch = StopWatch.createStarted();
-        log.info("Starting conjunction screening...");
-
         OffsetDateTime startedAt = OffsetDateTime.now(clock);
+
+        try {
+            scan(startedAt, stopWatch);
+        } catch (RuntimeException | OutOfMemoryError e) {
+            scanLogService.saveFailure(startedAt, stopWatch.getTime(),
+                    NestedExceptionUtils.getMostSpecificCause(e).getMessage());
+            throw e;
+        } finally {
+            eventPublisher.publishEvent(new DataChangedEvent());
+        }
+    }
+
+    private void scan(OffsetDateTime startedAt, StopWatch stopWatch) {
+        log.info("Starting conjunction screening...");
 
         // Load satellites
         List<SatelliteScanInfo> satellites = satelliteService.getAllScanInfo();
@@ -181,15 +197,14 @@ public class ConjunctionService {
                 .toList();
 
         // Persist
-        conjunctionRepository.deleteAllInBatch(); // TRUNCATE would block every page reading the table until commit
-        conjunctionRepository.saveAll(conjunctions);
-        satelliteService.updateConjunctionCounts();
+        transactionTemplate.executeWithoutResult(status -> {
+            conjunctionRepository.deleteAllInBatch(); // TRUNCATE would block every page reading the table until commit
+            conjunctionRepository.saveAll(conjunctions);
+            satelliteService.updateConjunctionCounts();
+            scanLogService.saveSuccess(startedAt, stopWatch.getTime(), satellites.size(), conjunctions.size());
+        });
 
-        stopWatch.stop();
         log.info("Conjunction screening completed in {}ms, found {} conjunctions",
                 stopWatch.getTime(), conjunctions.size());
-
-        scanLogService.saveScanLog(startedAt, stopWatch.getTime(), satellites.size(), conjunctions.size());
-        eventPublisher.publishEvent(new DataChangedEvent());
     }
 }
