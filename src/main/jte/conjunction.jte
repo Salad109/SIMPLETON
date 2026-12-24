@@ -35,17 +35,11 @@
 </header>
 
 <main style="padding:0">
-    <div id="viewer">
-        <div class="hud" id="clock"></div>
-        <div class="hud scrubber">
-            <button id="play">Pause</button>
-            <input aria-label="Time" id="time" max="1" min="0" step="any" type="range" value="0">
-        </div>
-    </div>
+    @template.fragments.viewer()
 </main>
 
 <script>
-    const conjunction = {
+    const orbits = {
         tcaMs: ${c.tca().toEpochSecond() * 1000 + c.tca().getNano() / 1000000.0},
         objects: [
             {name: "${c.object1Name()}", tle1: "${c.object1Tle1()}", tle2: "${c.object1Tle2()}"},
@@ -53,12 +47,6 @@
         ]
     };
 </script>
-<script type="importmap">
-    {"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}
-</script>
-<script src="/vendor/satellite.min.js"></script>
-<script src="/js/conjunction.js" type="module"></script>
-
 @template.fragments.footer()
 </body>
 </html>

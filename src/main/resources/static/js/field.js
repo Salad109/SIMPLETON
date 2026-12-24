@@ -156,8 +156,8 @@
             row.addEventListener('mouseleave', () => pick(-1));
         });
 
-        // The first drawing develops over a second; redraws are immediate
-        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // The first drawing develops over a second, except on a satellite's page; redraws are immediate
+        const still = here || matchMedia('(prefers-reduced-motion: reduce)').matches;
         load(still ? 0 : 1000);
         document.addEventListener('themechange', () => draw(0));
         new ResizeObserver(() => draw(0)).observe(host);

@@ -6,7 +6,6 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.util.UriComponents;
 
-import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -32,10 +31,6 @@ public final class View {
         if (pc == 0) return "not computed";
         if (pc < 1e-10) return "< 1e-10";
         return String.format(Locale.ROOT, "%.1e", pc).replace("e-0", "e-");
-    }
-
-    public static String timestamp(LocalDateTime time) {
-        return time == null ? "-" : time.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT));
     }
 
     public static String count(long count) {

@@ -587,19 +587,85 @@ dt {
 }
 
 .tle {
+    width: fit-content;
+    max-width: 100%;
     overflow-x: auto;
+    margin-top: 24px;
     padding: 14px 0;
     border-block: 1px solid var(--rule);
     font-size: 14px;
 }
 
-/* 3D conjunction view */
+/* 3D view, drawn by orbits.js */
 #viewer {
     position: relative;
     height: max(420px, calc(100vh - 250px));
     background: #000;
     color: #e8ebee;
     overflow: hidden;
+}
+
+/* Satellite page: one column of text, the dot plot top right and the orbit in the center below it */
+.object h2, .object dl:not(.facts) {
+    margin-top: 16px;
+}
+
+.object h2, .object .facts + dl:not(.facts) {
+    margin-top: 32px;
+}
+
+.object dl:not(.facts) {
+    grid-template-columns: 7.5em 1fr;
+}
+
+@media (min-width: 1101px) {
+    .object {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 39%);
+        grid-template-rows: auto auto 1fr;
+    }
+
+    .object .nav, .object #viewer {
+        grid-column: 1 / -1;
+    }
+
+    .object .nav + div {
+        grid-area: 2 / 1 / span 2;
+    }
+
+    .object .field {
+        grid-area: 2 / 2;
+    }
+
+    .object #viewer {
+        grid-row: 3;
+        /* In the center of the page, or further right where the TLE would be in the way */
+        --left: max(50% - 320px, 630px);
+        margin-left: var(--left);
+        width: min(640px, 100% - var(--left));
+    }
+}
+
+/* On a satellite's page there is no box: Earth sits on the page itself, with the controls below it */
+.object #viewer {
+    height: 440px;
+    margin-block: 20px 80px;
+    background: none;
+    color: inherit;
+    overflow: visible;
+}
+
+.object #viewer .hud {
+    left: calc(50% - min(50%, 260px));
+    right: calc(50% - min(50%, 260px));
+}
+
+.object #viewer .scrubber {
+    bottom: -46px;
+}
+
+.object #viewer #clock {
+    top: calc(100% + 58px);
 }
 
 #viewer canvas {

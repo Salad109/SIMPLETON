@@ -10,7 +10,7 @@
 @template.fragments.head(title = satellite.objectName())
 <body>
 
-<header class="top with-field">
+<header class="top object">
     @template.fragments.nav()
     <div>
         <h1>${satellite.objectName()}</h1>
@@ -30,78 +30,51 @@
                 <dd>${conjunctions.size()}</dd>
             </div>
         </dl>
+        <dl>
+            <dt>Type</dt>
+            <dd>${View.capitalized(satellite.objectType())}</dd>
+            <dt>Country</dt>
+            <dd>${View.orDash(satellite.countryCode())}</dd>
+            <dt>Radar size</dt>
+            <dd>${View.capitalized(satellite.rcsSize())}</dd>
+            <dt>Launched</dt>
+            <dd>${View.orDash(satellite.launchDate())}</dd>
+            <dt>Launch site</dt>
+            <dd>${View.orDash(satellite.site())}</dd>
+        </dl>
+        <h2>Orbit</h2>
+        <dl>
+            <dt>Perigee</dt>
+            <dd>${View.decimal(satellite.perigeeKm(), 2, " km")}</dd>
+            <dt>Apogee</dt>
+            <dd>${View.decimal(satellite.apogeeKm(), 2, " km")}</dd>
+            <dt>Semi-major axis</dt>
+            <dd>${View.decimal(satellite.semiMajorAxisKm(), 2, " km")}</dd>
+            <dt>Period</dt>
+            <dd>${View.decimal(satellite.period(), 2, " min")}</dd>
+            <dt>Inclination</dt>
+            <dd>${View.decimal(satellite.inclination(), 4, "°")}</dd>
+            <dt>RAAN</dt>
+            <dd>${View.decimal(satellite.raan(), 4, "°")}</dd>
+            <dt>Arg. of perigee</dt>
+            <dd>${View.decimal(satellite.argPerigee(), 4, "°")}</dd>
+            <dt>Eccentricity</dt>
+            <dd>${View.decimal(satellite.eccentricity(), 8)}</dd>
+            <dt>Epoch</dt>
+            <dd>${View.second(satellite.epoch())} UTC</dd>
+        </dl>
+        <pre class="tle">${satellite.tleLine1()}
+${satellite.tleLine2()}</pre>
     </div>
     <div class="field" data-field="orbits">
         @if(satellite.apogeeKm() != null && satellite.inclination() != null)
             <div class="mark here" data-x="${satellite.apogeeKm()}" data-y="${satellite.inclination()}"></div>
         @endif
     </div>
+    @template.fragments.viewer()
 </header>
 
 <main>
-    <section class="cols" style="--col:300px">
-        <div>
-            <div class="section-head"><h2>Object</h2></div>
-            <dl>
-                <dt>Type</dt>
-                <dd>${View.capitalized(satellite.objectType())}</dd>
-                <dt>Country</dt>
-                <dd>${View.orDash(satellite.countryCode())}</dd>
-                <dt>Radar size</dt>
-                <dd>${View.capitalized(satellite.rcsSize())}</dd>
-                <dt>Launched</dt>
-                <dd>${View.orDash(satellite.launchDate())}</dd>
-                <dt>Launch site</dt>
-                <dd>${View.orDash(satellite.site())}</dd>
-            </dl>
-        </div>
-        <div>
-            <div class="section-head"><h2>Orbit</h2></div>
-            <dl>
-                <dt>Perigee</dt>
-                <dd>${View.decimal(satellite.perigeeKm(), 2, " km")}</dd>
-                <dt>Apogee</dt>
-                <dd>${View.decimal(satellite.apogeeKm(), 2, " km")}</dd>
-                <dt>Semi-major axis</dt>
-                <dd>${View.decimal(satellite.semiMajorAxisKm(), 2, " km")}</dd>
-                <dt>Period</dt>
-                <dd>${View.decimal(satellite.period(), 2, " min")}</dd>
-                <dt>Inclination</dt>
-                <dd>${View.decimal(satellite.inclination(), 4, "°")}</dd>
-                <dt>RAAN</dt>
-                <dd>${View.decimal(satellite.raan(), 4, "°")}</dd>
-                <dt>Arg. of perigee</dt>
-                <dd>${View.decimal(satellite.argPerigee(), 4, "°")}</dd>
-                <dt>Eccentricity</dt>
-                <dd>${View.decimal(satellite.eccentricity(), 8)}</dd>
-            </dl>
-        </div>
-        <div>
-            <div class="section-head"><h2>Element set</h2></div>
-            <dl>
-                <dt>Epoch</dt>
-                <dd>${View.second(satellite.epoch())} UTC</dd>
-                <dt>Published</dt>
-                <dd>${View.timestamp(satellite.creationDate())}</dd>
-                <dt>Mean motion</dt>
-                <dd>${View.decimal(satellite.meanMotion(), 8, " rev/day")}</dd>
-                <dt>B*</dt>
-                <dd>${View.orDash(satellite.bstar())}</dd>
-                <dt>Rev at epoch</dt>
-                <dd>${View.orDash(satellite.revAtEpoch())}</dd>
-                <dt>GP ID</dt>
-                <dd>${View.orDash(satellite.gpId())}</dd>
-                <dt>File</dt>
-                <dd>${View.orDash(satellite.fileNumber())}</dd>
-            </dl>
-        </div>
-    </section>
-
-    <section>
-        <pre class="tle">${satellite.tleLine1()}
-${satellite.tleLine2()}</pre>
-    </section>
-
     <section>
         <div class="section-head"><h2>Conjunctions</h2></div>
         @if(conjunctions.isEmpty())
@@ -130,6 +103,9 @@ ${satellite.tleLine2()}</pre>
 </main>
 
 @template.fragments.footer()
+<script>
+    const orbits = {objects: [{tle1: "${satellite.tleLine1()}", tle2: "${satellite.tleLine2()}"}]};
+</script>
 <script src="/js/field.js"></script>
 </body>
 </html>
