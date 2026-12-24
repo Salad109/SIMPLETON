@@ -1,11 +1,16 @@
-// Draws the scan history: one chart per series over the same time axis, read together with one cursor.
+// Draws the scan and sync history: one chart each over the same time axis, read together with one cursor.
 (() => {
     'use strict';
 
-    const {times, ...series} = scanHistory;
-    const DAY = 86400;
-    const n = times.length;
-    const start = times[0], span = times[n - 1] - start;
+    const HOUR = 3600, DAY = 24 * HOUR;
+    // The server sends the newest first. Syncs much older than the first scan are left out.
+    const firstScan = scanHistory.conjunctions.at(-1)[0];
+    const series = {
+        conjunctions: scanHistory.conjunctions.toReversed(),
+        objects: scanHistory.objects.filter(([t]) => t > firstScan - HOUR).reverse()
+    };
+    const all = Object.values(series).flat().sort((a, b) => a[0] - b[0]);
+    const start = all[0][0], end = all.at(-1)[0], span = end - start;
     const x = t => (t - start) / span * 100;
     const readout = document.getElementById('history-readout');
     const summary = readout.textContent;
@@ -35,23 +40,34 @@
         const ticks = [];
         if (span < 75 * DAY) {
             const step = [1, 2, 7, 14].find(days => span / days / DAY <= 7) * DAY;
-            for (let t = Math.ceil(start / step) * step; t <= times[n - 1]; t += step) ticks.push(t);
+            for (let t = Math.ceil(start / step) * step; t <= end; t += step) ticks.push(t);
         } else {
             const months = span > 200 * DAY ? 2 : 1;
             const first = new Date(start * 1000);
             for (let m = first.getUTCMonth() + 1; ; m += months) {
                 const t = Date.UTC(first.getUTCFullYear(), m) / 1000;
-                if (t > times[n - 1]) break;
+                if (t > end) break;
                 ticks.push(t);
             }
         }
         return ticks.map(t => [t, format.format(t * 1000)]);
     }
 
+    const nearest = (points, t) => points.reduce((a, b) => Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a);
+
+    // The scan or sync that ran around this time, if any did
+    function at(name, t) {
+        const close = series[name].filter(point => Math.abs(point[0] - t) < 3 * HOUR);
+        return close.length ? nearest(close, t) : null;
+    }
+
     function setup(host) {
-        const values = series[host.dataset.series];
+        const name = host.dataset.series;
+        const points = series[name];
+        if (!points.length) return;
+        const values = points.map(([, v]) => v);
         // Conjunctions count from zero. Objects barely move, so their axis is fitted, ignoring the odd broken sync.
-        const low = host.dataset.series === 'objects' ? values.toSorted((a, b) => a - b)[Math.floor(n * 0.005)] : 0;
+        const low = name === 'objects' ? values.toSorted((a, b) => a - b)[Math.floor(values.length * 0.005)] : 0;
         const high = Math.max(...values);
         const step = niceStep(high - low);
         const bottom = Math.floor(low / step) * step;
@@ -67,40 +83,44 @@
             add(host, 'tick x', x(t), null, label);
         }
 
-        // A day without scans leaves a gap in the line
-        const path = values.map((v, i) =>
-            `${i && times[i] - times[i - 1] <= DAY ? 'L' : 'M'}${x(times[i]).toFixed(3)},${y(v).toFixed(2)}h0`).join('');
+        // They run every six hours, so a single missing one leaves a hole in the line
+        const path = points.map(([t, v], i) =>
+            `${i && t - points[i - 1][0] < 9 * HOUR ? 'L' : 'M'}${x(t).toFixed(3)},${y(v).toFixed(2)}h0`).join('');
         host.insertAdjacentHTML('beforeend',
             `<svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="${path}"/></svg>`);
-        values.forEach((v, i) => v < bottom && add(host, 'tick below', x(times[i]), null, v.toLocaleString('en')));
+        points.forEach(([t, v]) => v < bottom && add(host, 'tick below', x(t), null, v.toLocaleString('en')));
 
         const cursor = add(host, 'cursor', null, null);
         const dot = add(cursor, 'dot', null, null);
         cursor.hidden = true;
-        cursors.push(i => {
-            cursor.hidden = i < 0;
-            if (i < 0) return;
-            cursor.style.left = x(times[i]) + '%';
-            dot.style.top = Math.min(y(values[i]), 100) + '%';
+        cursors.push(t => {
+            cursor.hidden = t === null;
+            if (t === null) return;
+            cursor.style.left = x(t) + '%';
+            const point = at(name, t);
+            dot.hidden = !point;
+            if (point) dot.style.top = Math.min(y(point[1]), 100) + '%';
         });
 
         host.addEventListener('pointermove', e => {
             const box = host.getBoundingClientRect();
-            const t = start + (e.clientX - box.left) / box.width * span;
-            const after = times.findIndex(time => time >= t);
-            show(after < 0 ? n - 1 : after > 0 && t - times[after - 1] < times[after] - t ? after - 1 : after);
+            show(nearest(all, start + (e.clientX - box.left) / box.width * span)[0]);
         });
-        host.addEventListener('pointerleave', () => show(-1));
+        host.addEventListener('pointerleave', () => show(null));
     }
 
     const moment = new Intl.DateTimeFormat('en-GB', {
         timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
     });
 
-    function show(i) {
-        for (const move of cursors) move(i);
-        readout.textContent = i < 0 ? summary : `${moment.format(times[i] * 1000)} UTC: ` +
-            `${series.conjunctions[i].toLocaleString('en')} conjunctions among ${series.objects[i].toLocaleString('en')} objects`;
+    function show(t) {
+        for (const move of cursors) move(t);
+        const count = (name, missing) => {
+            const point = at(name, t);
+            return point ? `${point[1].toLocaleString('en')} ${name}` : missing;
+        };
+        readout.textContent = t === null ? summary :
+            `${moment.format(t * 1000)} UTC: ${count('conjunctions', 'no scan')}, ${count('objects', 'no sync')}`;
     }
 
     document.querySelectorAll('.history').forEach(setup);

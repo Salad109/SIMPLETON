@@ -15,7 +15,7 @@ public interface IngestionLogRepository extends JpaRepository<IngestionLog, Inte
             SELECT i.startedAt, i.objectsInserted, i.objectsUpdated, i.objectsUnchanged,
                    i.objectsSkipped, i.objectsDeleted, i.successful
             FROM IngestionLog i
-            ORDER BY i.startedAt DESC
+            ORDER BY i.startedAt DESC, i.id DESC
             """)
     List<SyncResult> findRecent(Pageable pageable);
 }

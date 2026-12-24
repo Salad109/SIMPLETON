@@ -5,5 +5,6 @@ import java.time.OffsetDateTime;
 public record ScanResult(OffsetDateTime startedAt,
                          long durationMs,
                          int satellitesScanned,
-                         int conjunctionsDetected) {
+                         int conjunctionsDetected,
+                         boolean successful) {
 }

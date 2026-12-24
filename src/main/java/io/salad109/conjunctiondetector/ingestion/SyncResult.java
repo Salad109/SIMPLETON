@@ -11,4 +11,7 @@ public record SyncResult(
         int objectsDeleted,
         boolean successful
 ) {
+    public int objectsTotal() {
+        return objectsInserted + objectsUpdated + objectsUnchanged;
+    }
 }

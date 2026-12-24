@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ScanLogService {
@@ -24,6 +25,11 @@ public class ScanLogService {
     @Transactional(readOnly = true)
     public List<ScanResult> getRecent(int n) {
         return scanLogRepository.findRecent(PageRequest.of(0, n));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<ScanResult> getLatestSuccessful() {
+        return scanLogRepository.findFirstBySuccessfulTrueOrderByStartedAtDescIdDesc();
     }
 
     @Transactional

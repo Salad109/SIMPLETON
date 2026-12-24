@@ -84,7 +84,8 @@ class FullPipelineTest extends AbstractPipelineTest {
         assertThat(conjunctionService.getConjunctionInfosByNoradId(24946)).isNotEmpty().isEqualTo(before);
         assertThat(jdbcTemplate.queryForObject("SELECT error_message FROM scan_log WHERE NOT successful", String.class))
                 .contains("scan_log_pkey");
-        assertThat(scanLogService.getRecent(10)).as("failed scan left out").hasSize(1);
+        assertThat(scanLogService.getRecent(10)).extracting(ScanResult::successful).containsExactlyInAnyOrder(true, false);
+        assertThat(scanLogService.getLatestSuccessful()).as("the scan behind the current data").isPresent();
     }
 
     private long search(String query) {

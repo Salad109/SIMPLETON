@@ -25,6 +25,8 @@ import java.util.List;
 @Service
 public class StatsService {
 
+    private static final int YEAR = 1460; // At four runs a day
+
     private final SatelliteService satelliteService;
     private final ConjunctionService conjunctionService;
     private final ScanLogService scanLogService;
@@ -49,8 +51,8 @@ public class StatsService {
                 conjunctionService.getConjunctions(
                         "", "", false, false, PageRequest.of(0, 8, Sort.by("missDistanceKm"))).getContent(),
                 satelliteService.getCatalogBreakdown(8),
-                ingestionLogService.getRecent(8),
-                scanLogService.getRecent(1460) // A year at four a day
+                ingestionLogService.getRecent(YEAR),
+                scanLogService.getRecent(YEAR)
         );
     }
 
@@ -79,17 +81,29 @@ public class StatsService {
             long activeConjunctionCount,
             List<ConjunctionInfo> closest,
             CatalogBreakdown breakdown,
-            List<SyncResult> recentSyncs,
-            List<ScanResult> chartLogs
+            List<SyncResult> syncs,
+            List<ScanResult> scans
     ) {
         public StatsSnapshot {
             closest = List.copyOf(closest);
-            recentSyncs = List.copyOf(recentSyncs);
-            chartLogs = List.copyOf(chartLogs);
+            syncs = List.copyOf(syncs);
+            scans = List.copyOf(scans);
         }
 
         public List<ScanResult> recentScans() {
-            return chartLogs.subList(0, Math.min(8, chartLogs.size()));
+            return scans.subList(0, Math.min(8, scans.size()));
+        }
+
+        public List<SyncResult> recentSyncs() {
+            return syncs.subList(0, Math.min(8, syncs.size()));
+        }
+
+        public List<ScanResult> successfulScans() {
+            return scans.stream().filter(ScanResult::successful).toList();
+        }
+
+        public List<SyncResult> successfulSyncs() {
+            return syncs.stream().filter(SyncResult::successful).toList();
         }
     }
 }

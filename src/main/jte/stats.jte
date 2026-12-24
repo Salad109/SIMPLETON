@@ -2,11 +2,13 @@
 @import io.salad109.conjunctiondetector.ingestion.SyncResult
 @import io.salad109.conjunctiondetector.ui.internal.View
 @import io.salad109.conjunctiondetector.ui.internal.StatsService.StatsSnapshot
+@import java.util.List
 
 @param StatsSnapshot snap
 @param int thresholdKm
 @param int lookaheadHours
-!{var scans = snap.chartLogs();}
+!{var scans = snap.successfulScans();}
+!{var syncs = snap.successfulSyncs();}
 !{var b = snap.breakdown();}
 !{long n = snap.satelliteCount();}
 <!DOCTYPE html>
@@ -65,12 +67,12 @@
     @if(scans.size() > 1)
         <section>
             <div class="section-head">
-                <h2>Scan history</h2>
-                <span class="muted" id="history-readout">${View.count(scans.size())} scans, normally one every six hours. Each covers the next ${lookaheadHours} hours, including pairs flying together.</span>
+                <h2>History</h2>
+                <span class="muted" id="history-readout">Normally one sync and one scan every six hours. Each scan covers the next ${lookaheadHours} hours, including pairs flying together.</span>
             </div>
             <h3>Conjunctions found</h3>
             <div class="history" data-series="conjunctions"></div>
-            <h3>Objects scanned</h3>
+            <h3>Objects in the catalog</h3>
             <div class="history" data-series="objects"></div>
         </section>
     @endif
@@ -123,9 +125,13 @@
                     @for(ScanResult s : snap.recentScans())
                         <tr>
                             <td>${View.second(s.startedAt())}</td>
-                            <td class="num">${View.count(s.satellitesScanned())}</td>
-                            <td class="num">${View.count(s.conjunctionsDetected())}</td>
-                            <td class="num">${s.durationMs() / 1000} s</td>
+                            @if(s.successful())
+                                <td class="num">${View.count(s.satellitesScanned())}</td>
+                                <td class="num">${View.count(s.conjunctionsDetected())}</td>
+                                <td class="num">${s.durationMs() / 1000} s</td>
+                            @else
+                                <td class="risk" colspan="3">Failed</td>
+                            @endif
                         </tr>
                     @endfor
                     </tbody>
@@ -173,12 +179,9 @@
 @if(scans.size() > 1)
     <script>
         const scanHistory = {
-            times: ${scans.stream().map(s -> s.startedAt().toEpochSecond()).toList().toString()},
-            conjunctions: ${scans.stream().map(ScanResult::conjunctionsDetected).toList().toString()},
-            objects: ${scans.stream().map(ScanResult::satellitesScanned).toList().toString()}
+            conjunctions: ${scans.stream().map(s -> List.of(s.startedAt().toEpochSecond(), s.conjunctionsDetected())).toList().toString()},
+            objects: ${syncs.stream().map(s -> List.of(s.startedAt().toEpochSecond(), s.objectsTotal())).toList().toString()}
         };
-        // The server sends the newest scan first
-        for (const column of Object.values(scanHistory)) column.reverse();
     </script>
     <script src="/js/history.js"></script>
 @endif

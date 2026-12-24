@@ -131,7 +131,8 @@ public class ConjunctionService {
         return conjunctionRepository.countActive();
     }
 
-    public void findConjunctions() {
+    // Overlapping scans would both keep their results
+    public synchronized void findConjunctions() {
         StopWatch stopWatch = StopWatch.createStarted();
         OffsetDateTime startedAt = OffsetDateTime.now(clock);
 

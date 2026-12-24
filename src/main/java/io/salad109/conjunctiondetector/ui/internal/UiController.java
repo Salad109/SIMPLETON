@@ -75,7 +75,7 @@ public class UiController {
         model.addAttribute("type", type);
         model.addAttribute("hideStarlink", hideStarlink);
         model.addAttribute("includeFormations", includeFormations);
-        model.addAttribute("scan", scanLogService.getRecent(1).stream().findFirst().orElse(null));
+        model.addAttribute("scan", scanLogService.getLatestSuccessful().orElse(null));
         addScanSettings(model);
         return "conjunctions";
     }
