@@ -6,7 +6,6 @@ import io.salad109.conjunctiondetector.conjunction.VisualizationData;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
@@ -28,10 +27,6 @@ public interface ConjunctionRepository extends JpaRepository<Conjunction, Long> 
                 OR NOT (c.object1NoradId IN (SELECT s.noradCatId FROM Satellite s WHERE s.objectName LIKE 'STARLINK%')
                     AND c.object2NoradId IN (SELECT s.noradCatId FROM Satellite s WHERE s.objectName LIKE 'STARLINK%')))
             """;
-
-    @Modifying
-    @Query(value = "TRUNCATE TABLE conjunction", nativeQuery = true)
-    void truncate();
 
     @Query("SELECT COUNT(c) FROM Conjunction c WHERE c.relativeVelocityMS > 10")
     long countActive();

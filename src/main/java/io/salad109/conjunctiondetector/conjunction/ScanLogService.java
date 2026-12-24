@@ -4,7 +4,6 @@ import io.salad109.conjunctiondetector.conjunction.internal.ScanLog;
 import io.salad109.conjunctiondetector.conjunction.internal.ScanLogRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
@@ -27,7 +26,8 @@ public class ScanLogService {
         return scanLogRepository.findRecent(PageRequest.of(0, n));
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    // Joins the scan's transaction. A second connection may never come
+    @Transactional
     void saveScanLog(OffsetDateTime startedAt, long durationMs, int satellitesScanned, int conjunctionsDetected) {
         scanLogRepository.save(new ScanLog(
                 null,

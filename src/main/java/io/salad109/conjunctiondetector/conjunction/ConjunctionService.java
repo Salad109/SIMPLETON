@@ -181,7 +181,7 @@ public class ConjunctionService {
                 .toList();
 
         // Persist
-        conjunctionRepository.truncate();
+        conjunctionRepository.deleteAllInBatch(); // TRUNCATE would block every page reading the table until commit
         conjunctionRepository.saveAll(conjunctions);
         satelliteService.updateConjunctionCounts();
 
