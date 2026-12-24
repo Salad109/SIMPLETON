@@ -21,6 +21,12 @@ public interface ConjunctionRepository extends JpaRepository<Conjunction, Long> 
                                         WHERE s.objectName LIKE CONCAT('%', :name, '%') OR s.noradCatId = :noradId)
                 OR c.object2NoradId IN (SELECT s.noradCatId FROM Satellite s
                                         WHERE s.objectName LIKE CONCAT('%', :name, '%') OR s.noradCatId = :noradId))
+              AND (:type = ''
+                OR c.object1NoradId IN (SELECT s.noradCatId FROM Satellite s WHERE s.objectType = :type)
+                OR c.object2NoradId IN (SELECT s.noradCatId FROM Satellite s WHERE s.objectType = :type))
+              AND (:hideStarlink = false
+                OR NOT (c.object1NoradId IN (SELECT s.noradCatId FROM Satellite s WHERE s.objectName LIKE 'STARLINK%')
+                    AND c.object2NoradId IN (SELECT s.noradCatId FROM Satellite s WHERE s.objectName LIKE 'STARLINK%')))
             """;
 
     @Modifying
@@ -50,7 +56,8 @@ public interface ConjunctionRepository extends JpaRepository<Conjunction, Long> 
             JOIN Satellite s2 ON c.object2NoradId = s2.noradCatId
             """ + SEARCH,
             countQuery = "SELECT COUNT(c) FROM Conjunction c " + SEARCH)
-    Page<ConjunctionInfo> getConjunctionInfos(String name, int noradId, boolean includeFormations, Pageable pageable);
+    Page<ConjunctionInfo> getConjunctionInfos(String name, int noradId, String type, boolean hideStarlink,
+                                              boolean includeFormations, Pageable pageable);
 
     @Query("""
             SELECT c.id, c.missDistanceKm, c.tca, c.relativeVelocityMS, c.collisionProbability,

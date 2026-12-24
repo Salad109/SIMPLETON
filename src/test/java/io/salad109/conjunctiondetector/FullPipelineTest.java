@@ -46,7 +46,7 @@ class FullPipelineTest extends AbstractPipelineTest {
                     .isCloseTo(11700, offset(1000.0));
         });
 
-        List<SatelliteBriefInfo> sats = satelliteService.getBriefInfos("", PageRequest.of(0, 10)).getContent();
+        List<SatelliteBriefInfo> sats = satelliteService.getBriefInfos("", "", "", false, PageRequest.of(0, 10)).getContent();
         assertThat(sats).hasSize(2).allSatisfy(s ->
                 assertThat(s.conjunctions()).as("sat %d conjunction_count", s.noradCatId())
                         .isGreaterThanOrEqualTo(1));
@@ -56,6 +56,13 @@ class FullPipelineTest extends AbstractPipelineTest {
         assertThat(search("24946")).as("NORAD ID of object 2").isEqualTo(search(""));
         assertThat(search("2494")).as("partial NORAD ID").isZero();
 
+        jdbcTemplate.update("UPDATE satellite SET object_type = 'DEBRIS', object_name = 'STARLINK-1' WHERE norad_cat_id = 24946");
+        assertThat(filter("DEBRIS", false)).as("type of either object").isEqualTo(search(""));
+        assertThat(filter("ROCKET BODY", false)).as("type of neither").isZero();
+        assertThat(filter("", true)).as("one Starlink stays").isEqualTo(search(""));
+        jdbcTemplate.update("UPDATE satellite SET object_name = 'STARLINK-2' WHERE norad_cat_id = 22675");
+        assertThat(filter("", true)).as("two Starlinks are hidden").isZero();
+
         ScanResult scanLog = scanLogService.getRecent(1).getFirst();
         assertThat(scanLog.satellitesScanned()).isEqualTo(2);
         assertThat(scanLog.conjunctionsDetected()).as("scan log count matches live countActive")
@@ -64,6 +71,10 @@ class FullPipelineTest extends AbstractPipelineTest {
     }
 
     private long search(String query) {
-        return conjunctionService.getConjunctions(query, false, PageRequest.of(0, 10)).getTotalElements();
+        return conjunctionService.getConjunctions(query, "", false, false, PageRequest.of(0, 10)).getTotalElements();
+    }
+
+    private long filter(String type, boolean hideStarlink) {
+        return conjunctionService.getConjunctions("", type, hideStarlink, false, PageRequest.of(0, 10)).getTotalElements();
     }
 }

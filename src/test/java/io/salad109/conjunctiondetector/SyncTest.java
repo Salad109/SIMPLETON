@@ -122,7 +122,28 @@ class SyncTest extends AbstractPipelineTest {
     }
 
     private List<String> search(String query) {
-        return satelliteService.getBriefInfos(query, PageRequest.of(0, 10))
+        return satelliteService.getBriefInfos(query, "", "", false, PageRequest.of(0, 10))
+                .map(SatelliteBriefInfo::objectName).getContent();
+    }
+
+    @Test
+    void filtersNarrowTheCatalog() throws IOException {
+        when(spaceTrackClient.fetchCatalog()).thenReturn(List.of(iridium33(), cosmos2251()));
+        ingestionService.sync();
+        jdbcTemplate.update("""
+                UPDATE satellite SET object_type = 'DEBRIS', perigee_km = 35700, apogee_km = 35800, conjunction_count = 1
+                WHERE norad_cat_id = 24946
+                """);
+
+        assertThat(filter("DEBRIS", "", false)).containsExactly("IRIDIUM 33");
+        assertThat(filter("", "GEO", false)).containsExactly("IRIDIUM 33");
+        assertThat(filter("", "", true)).containsExactly("IRIDIUM 33");
+        assertThat(filter("PAYLOAD", "GEO", false)).as("filters combine").isEmpty();
+        assertThat(filter("", "MEO", false)).isEmpty();
+    }
+
+    private List<String> filter(String type, String orbit, boolean withConjunctions) {
+        return satelliteService.getBriefInfos("", type, orbit, withConjunctions, PageRequest.of(0, 10))
                 .map(SatelliteBriefInfo::objectName).getContent();
     }
 

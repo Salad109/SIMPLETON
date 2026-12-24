@@ -3,10 +3,14 @@
 @import io.salad109.conjunctiondetector.ui.internal.View
 @import org.springframework.data.domain.Page
 @import org.springframework.data.domain.Sort
+@import java.util.List
 
 @param Page<SatelliteBriefInfo> page
 @param long total
 @param String q
+@param String type
+@param String orbit
+@param boolean withConjunctions
 @param SyncResult sync = null
 <%-- First only: the second is the tiebreaker --%>
 !{Sort.Order sort = page.getSort().iterator().next();}
@@ -44,6 +48,15 @@
                 <input name="sort" value="${sort.getProperty()},${sort.isAscending() ? "asc" : "desc"}" type="hidden">
                 <input aria-label="Search by name or NORAD ID" id="search" name="q" placeholder="Name or NORAD ID"
                        value="${q}" type="search">
+                @template.fragments.typeSelect(type = type)
+                <select aria-label="Orbit" id="orbit" name="orbit" onchange="this.form.requestSubmit()">
+                    <option value="">Any orbit</option>
+                    @for(String option : List.of("LEO", "MEO", "GEO"))
+                        <option selected="${option.equals(orbit)}" value="${option}">${option}</option>
+                    @endfor
+                </select>
+                <label><input id="with-conjunctions" name="withConjunctions" onchange="this.form.requestSubmit()"
+                              checked="${withConjunctions}" type="checkbox" value="true">Only with conjunctions</label>
             </form>
             @template.fragments.pager(page = page, place = "top")
         </div>
@@ -89,9 +102,9 @@
             <p class="toolbar">
                 <span>Nothing on this page. <a href="${View.link("page", 1)}">Go to page 1</a></span>
             </p>
-        @elseif(!q.isBlank())
+        @elseif(total > 0)
             <p class="toolbar">
-                <span>Nothing matches. <a href="/catalog">Clear the search</a></span>
+                <span>Nothing matches. <a href="/catalog">Clear the filters</a></span>
             </p>
         @endif
     </div>

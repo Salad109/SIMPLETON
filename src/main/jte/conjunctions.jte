@@ -6,6 +6,8 @@
 
 @param Page<ConjunctionInfo> page
 @param String q
+@param String type
+@param boolean hideStarlink
 @param boolean includeFormations
 @param int thresholdKm
 @param int lookaheadHours
@@ -39,6 +41,9 @@
                 <input name="sort" value="${sort.getProperty()},${sort.isAscending() ? "asc" : "desc"}" type="hidden">
                 <input aria-label="Search by name or NORAD ID" id="search" name="q" placeholder="Name or NORAD ID"
                        value="${q}" type="search">
+                @template.fragments.typeSelect(type = type)
+                <label><input id="starlink" name="hideStarlink" onchange="this.form.requestSubmit()"
+                              checked="${hideStarlink}" type="checkbox" value="true">Hide Starlink pairs</label>
                 <label><input id="formations" name="includeFormations" onchange="this.form.requestSubmit()"
                               checked="${includeFormations}" type="checkbox" value="true">Include pairs under 10 m/s</label>
             </form>
@@ -73,9 +78,9 @@
             <p class="toolbar">
                 <span>Nothing on this page. <a href="${View.link("page", 1)}">Go to page 1</a></span>
             </p>
-        @elseif(!q.isBlank())
+        @elseif(scan != null)
             <p class="toolbar">
-                <span>Nothing matches${includeFormations ? "" : " above 10 m/s"}. <a href="${View.link("q", "")}">Clear the search</a></span>
+                <span>Nothing matches.${includeFormations ? "" : " Pairs under 10 m/s are hidden."} <a href="/conjunctions">Clear the filters</a></span>
             </p>
         @endif
     </div>

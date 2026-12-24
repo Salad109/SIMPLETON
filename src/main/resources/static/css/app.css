@@ -113,7 +113,7 @@ td.num, .tick, .facts dd, .bars b, .bars .muted, .param span, .row-link, .norad,
     font-family: 'B612 Mono', monospace;
 }
 
-button, input {
+button, input, select {
     font: inherit;
     color: inherit;
 }
@@ -421,6 +421,13 @@ th[aria-sort=descending] a::after {
     padding: 18px 0 10px;
 }
 
+.toolbar form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+}
+
 .toolbar label {
     cursor: pointer;
 }
@@ -434,7 +441,9 @@ th[aria-sort=descending] a::after {
 
 .toolbar input[type=search] {
     width: 24ch;
-    margin-right: 18px;
+}
+
+.toolbar input[type=search], .toolbar select {
     padding: 4px 8px;
     background: var(--raised);
     border: 1px solid var(--rule);

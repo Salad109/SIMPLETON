@@ -69,10 +69,11 @@ public class SatelliteService {
     }
 
     @Transactional(readOnly = true)
-    public Page<SatelliteBriefInfo> getBriefInfos(String query, Pageable pageable) {
+    public Page<SatelliteBriefInfo> getBriefInfos(String query, String type, String orbit,
+                                                  boolean withConjunctions, Pageable pageable) {
         String name = query.strip().toUpperCase(Locale.ROOT);
         int noradId = NumberUtils.toInt(name, -1);
-        return satelliteRepository.getSatelliteBriefInfos(name, noradId, pageable);
+        return satelliteRepository.getSatelliteBriefInfos(name, noradId, type, orbit, withConjunctions, pageable);
     }
 
     @Transactional

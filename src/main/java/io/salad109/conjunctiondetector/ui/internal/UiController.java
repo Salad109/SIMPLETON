@@ -65,10 +65,15 @@ public class UiController {
     @GetMapping("/conjunctions")
     public String conjunctions(@SortDefault(sort = "tca", direction = Sort.Direction.ASC) Pageable pageable,
                                @RequestParam(defaultValue = "") String q,
+                               @RequestParam(defaultValue = "") String type,
+                               @RequestParam(defaultValue = "false") boolean hideStarlink,
                                @RequestParam(defaultValue = "false") boolean includeFormations,
                                Model model) {
-        model.addAttribute("page", conjunctionService.getConjunctions(q, includeFormations, withTiebreaker(pageable, "id")));
+        model.addAttribute("page", conjunctionService.getConjunctions(
+                q, type, hideStarlink, includeFormations, withTiebreaker(pageable, "id")));
         model.addAttribute("q", q);
+        model.addAttribute("type", type);
+        model.addAttribute("hideStarlink", hideStarlink);
         model.addAttribute("includeFormations", includeFormations);
         model.addAttribute("scan", scanLogService.getRecent(1).stream().findFirst().orElse(null));
         addScanSettings(model);
@@ -84,10 +89,17 @@ public class UiController {
     @GetMapping("/catalog")
     public String catalog(@SortDefault(sort = "noradCatId", direction = Sort.Direction.ASC) Pageable pageable,
                           @RequestParam(defaultValue = "") String q,
+                          @RequestParam(defaultValue = "") String type,
+                          @RequestParam(defaultValue = "") String orbit,
+                          @RequestParam(defaultValue = "false") boolean withConjunctions,
                           Model model) {
-        model.addAttribute("page", satelliteService.getBriefInfos(q, withTiebreaker(pageable, "noradCatId")));
+        model.addAttribute("page", satelliteService.getBriefInfos(
+                q, type, orbit, withConjunctions, withTiebreaker(pageable, "noradCatId")));
         model.addAttribute("total", satelliteService.count());
         model.addAttribute("q", q);
+        model.addAttribute("type", type);
+        model.addAttribute("orbit", orbit);
+        model.addAttribute("withConjunctions", withConjunctions);
         model.addAttribute("sync", ingestionLogService.getRecent(1).stream().findFirst().orElse(null));
         return "catalog";
     }

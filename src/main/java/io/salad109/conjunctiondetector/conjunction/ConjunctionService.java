@@ -95,10 +95,11 @@ public class ConjunctionService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ConjunctionInfo> getConjunctions(String query, boolean includeFormations, Pageable pageable) {
+    public Page<ConjunctionInfo> getConjunctions(String query, String type, boolean hideStarlink,
+                                                 boolean includeFormations, Pageable pageable) {
         String name = query.strip().toUpperCase(Locale.ROOT);
         int noradId = NumberUtils.toInt(name, -1);
-        return conjunctionRepository.getConjunctionInfos(name, noradId, includeFormations, pageable);
+        return conjunctionRepository.getConjunctionInfos(name, noradId, type, hideStarlink, includeFormations, pageable);
     }
 
     @Transactional(readOnly = true)

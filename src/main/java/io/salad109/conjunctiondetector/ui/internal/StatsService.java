@@ -48,7 +48,7 @@ public class StatsService {
                 satelliteService.count(),
                 conjunctionService.countActive(),
                 conjunctionService.getConjunctions(
-                        "", false, PageRequest.of(0, 8, Sort.by("missDistanceKm"))).getContent(),
+                        "", "", false, false, PageRequest.of(0, 8, Sort.by("missDistanceKm"))).getContent(),
                 satelliteService.getCatalogBreakdown(8),
                 ingestionLogService.getRecent(8),
                 scanLogService.getRecent(1460) // A year at four a day

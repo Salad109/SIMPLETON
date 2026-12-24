@@ -18,6 +18,10 @@ import java.util.Optional;
 
 public interface SatelliteRepository extends JpaRepository<Satellite, Integer> {
 
+    String LEO = "s.apogeeKm <= 2000";
+    String MEO = "s.apogeeKm > 2000 AND s.apogeeKm < 35000 AND s.perigeeKm > 2000";
+    String GEO = "s.apogeeKm BETWEEN 35000 AND 37000 AND s.perigeeKm > 2000";
+
     long countByObjectType(String objectType);
 
     @Query(value = """
@@ -37,19 +41,13 @@ public interface SatelliteRepository extends JpaRepository<Satellite, Integer> {
             """, nativeQuery = true)
     List<NameTokenCount> findTopNameTokens(int limit);
 
-    @Query("SELECT COUNT(s) FROM Satellite s WHERE s.apogeeKm <= 2000")
+    @Query("SELECT COUNT(s) FROM Satellite s WHERE " + LEO)
     long countLeo();
 
-    @Query("""
-            SELECT COUNT(s) FROM Satellite s
-            WHERE s.apogeeKm BETWEEN 35000 AND 37000 AND s.perigeeKm > 2000
-            """)
+    @Query("SELECT COUNT(s) FROM Satellite s WHERE " + GEO)
     long countGeo();
 
-    @Query("""
-            SELECT COUNT(s) FROM Satellite s
-            WHERE s.apogeeKm > 2000 AND s.apogeeKm < 35000 AND s.perigeeKm > 2000
-            """)
+    @Query("SELECT COUNT(s) FROM Satellite s WHERE " + MEO)
     long countMeo();
 
     @Query("""
@@ -74,9 +72,16 @@ public interface SatelliteRepository extends JpaRepository<Satellite, Integer> {
             SELECT s.noradCatId, s.objectName, s.objectType, s.countryCode, s.perigeeKm, s.apogeeKm,
                    s.inclination, s.period, s.conjunctionCount
             FROM Satellite s
-            WHERE :name = '' OR s.objectName LIKE CONCAT('%', :name, '%') OR s.noradCatId = :noradId
-            """)
-    Page<SatelliteBriefInfo> getSatelliteBriefInfos(String name, int noradId, Pageable pageable);
+            WHERE (:name = '' OR s.objectName LIKE CONCAT('%', :name, '%') OR s.noradCatId = :noradId)
+              AND (:type = '' OR s.objectType = :type)
+              AND (:withConjunctions = false OR s.conjunctionCount > 0)
+              AND (:orbit = ''
+            """ +
+            " OR :orbit = 'LEO' AND " + LEO +
+            " OR :orbit = 'MEO' AND " + MEO +
+            " OR :orbit = 'GEO' AND " + GEO + ")")
+    Page<SatelliteBriefInfo> getSatelliteBriefInfos(String name, int noradId, String type, String orbit,
+                                                    boolean withConjunctions, Pageable pageable);
 
     @SuppressWarnings("SqlWithoutWhere")
     @Modifying
