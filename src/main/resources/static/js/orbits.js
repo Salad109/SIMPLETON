@@ -52,12 +52,21 @@ viewer.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const lineMaterials = [];
 
-if (isPair) new THREE.TextureLoader().load('/stars.webp', tex => {
-    tex.mapping = THREE.EquirectangularReflectionMapping;
+// Not scene.background, which would copy the stars into a cube map three times their size
+const sky = new THREE.Mesh(
+    new THREE.SphereGeometry(1000, 128, 64).scale(1, 1, -1),
+    new THREE.MeshBasicMaterial({depthTest: false, depthWrite: false}));
+// Galactic to equatorial, fitted to eight bright objects in the image
+sky.rotation.set(2.0414, -0.5009, 1.5726);
+sky.renderOrder = -1;
+sky.material.color.setScalar(0.3);
+if (isPair) new THREE.TextureLoader().load('/stars.avif', tex => {
     tex.colorSpace = THREE.SRGBColorSpace;
-    scene.background = tex;
-    scene.backgroundIntensity = 0.3;
-    scene.backgroundRotation.set(1.0973, 4.9368, 0, 'YXZ');
+    // Mipmaps smear the stars into streaks at the poles
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
+    sky.material.map = tex;
+    scene.add(sky);
 });
 
 function line(points, color) {
@@ -70,15 +79,16 @@ function dot(color) {
     return new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({color}));
 }
 
-const earthMaterial = new THREE.MeshPhongMaterial({shininess: 12, specular: 0x222222});
-new THREE.TextureLoader().load('/earth.webp', tex => {
+const earthMaterial = new THREE.MeshPhongMaterial({color: 0x1d3a5f, shininess: 12, specular: 0x222222});
+new THREE.TextureLoader().load(isPair ? '/earth-8k.avif' : '/earth-4k.avif', tex => {
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     earthMaterial.map = tex;
+    earthMaterial.color.set(0xffffff);
     earthMaterial.needsUpdate = true;
 });
 const earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_RADIUS_KM, 256, 128), earthMaterial);
-const sunAngle = 4.895 + 0.01721 * (originMs / 86400000 - 10957.5);
-const sun = new THREE.PointLight(0xffffff, 1.4 * 50000 * 50000, 0, 2);
+const sunAngle = 4.895 + 0.0172028 * (originMs / 86400000 - 10957.5);
+const sun = new THREE.DirectionalLight(0xffffff, 1.8);
 sun.position.set(50000 * Math.cos(sunAngle), 19880 * Math.sin(sunAngle), -45870 * Math.sin(sunAngle));
 scene.add(earth, sun, new THREE.AmbientLight(isPair ? 0x808080 : 0xd0d0d0));
 
@@ -206,6 +216,7 @@ function frame(now) {
     if (isPair) describePair(); else describeSingle(gmst);
 
     controls.update();
+    sky.position.copy(camera.position);
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
 }

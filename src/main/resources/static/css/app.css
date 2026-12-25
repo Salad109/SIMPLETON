@@ -663,7 +663,7 @@ dt {
 /* On a satellite's page there is no box: Earth sits on the page itself, with the controls below it */
 .object #viewer {
     height: 440px;
-    margin-block: 20px 80px;
+    margin-block: 20px 100px;
     background: none;
     color: inherit;
     overflow: visible;
@@ -682,8 +682,28 @@ dt {
     top: calc(100% + 58px);
 }
 
+.object #viewer .credit {
+    top: calc(100% + 82px);
+    bottom: auto;
+    color: var(--muted);
+    text-align: left;
+}
+
 #viewer canvas {
     display: block;
+}
+
+#viewer .status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    text-align: center;
+}
+
+/* The canvas is only added once WebGL works */
+#viewer canvas ~ .status, #viewer:not(:has(canvas)) .hud {
+    display: none;
 }
 
 #viewer .label {
@@ -708,6 +728,18 @@ dt {
 
 .hud.scrubber {
     bottom: 18px;
+}
+
+.hud.credit {
+    left: auto;
+    bottom: 64px;
+    font-size: 12px;
+    text-align: right;
+}
+
+.credit a {
+    color: inherit;
+    text-decoration: underline;
 }
 
 .segmented {

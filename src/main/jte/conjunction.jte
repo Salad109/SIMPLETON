@@ -35,7 +35,7 @@
 </header>
 
 <main style="padding:0">
-    @template.fragments.viewer()
+    @template.fragments.viewer(stars = true)
 </main>
 
 <script>
