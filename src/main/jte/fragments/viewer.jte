@@ -21,6 +21,7 @@
             "The 3D view couldn't load. It needs WebGL and a recent browser.";
     }, true);
 </script>
+<link rel="preload" as="image" href="/earth-${stars ? "8k" : "4k"}.avif" crossorigin>
 <script type="importmap">
     {"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}
 </script>

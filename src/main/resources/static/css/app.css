@@ -699,6 +699,14 @@ dt {
     display: grid;
     place-items: center;
     text-align: center;
+    /* Skipped when the view loads fast, or the text only flickers */
+    animation: appear 0s 0.3s both;
+}
+
+@keyframes appear {
+    from {
+        visibility: hidden;
+    }
 }
 
 /* The canvas is only added once WebGL works */
