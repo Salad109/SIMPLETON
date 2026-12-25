@@ -192,8 +192,11 @@ public class ConjunctionService {
                     w + 1, subwindowCount, detections.size(), events.size(), refined.size());
         }
 
+        // Merge formations found again in every subwindow
+        List<ScanService.RefinedEvent> merged = scanService.mergeFormations(allRefined);
+
         // Collision probability
-        List<Conjunction> conjunctions = allRefined.parallelStream()
+        List<Conjunction> conjunctions = merged.parallelStream()
                 .map(collisionProbabilityService::computeProbabilityAndBuild)
                 .toList();
 

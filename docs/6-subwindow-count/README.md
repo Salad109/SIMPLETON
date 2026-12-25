@@ -40,7 +40,10 @@ Two things put a redundant row on a pair: an approach landing on a shared bounda
 and a pair within tolerance for the whole window yields one conjunction in every subwindow. Screening one window as a
 single pass and again as four subwindows gives 264 redundant rows, or 0.45%. Formation flight accounts for almost all
 of them; 90 of the 94 pairs that gain a row close at under 10 m/s, and exactly 1 row comes from a shared boundary step.
-Multiple conjunctions per pair are allowed, so these are harmless.
+
+After the last subwindow, `ScanService.mergeFormations` keeps only the closest row for each pair moving at 10 m/s or
+less. Faster pairs are not merged, so a few that stay close across a boundary still get an extra row. With 4 subwindows
+that leaves 4 of the 264.
 
 ## Step alignment
 

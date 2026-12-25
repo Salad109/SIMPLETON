@@ -22,6 +22,9 @@ public class ScanService {
     // Head-on closing speed of two circular low orbits, twice the 7.8 km/s orbital speed.
     private static final double MAX_CLOSING_SPEED_KM_S = 15.6;
 
+    // Objects slower than this relative to each other are docked or flying together.
+    private static final double FORMATION_SPEED_M_S = 10.0;
+
     private final PropagationService propagationService;
 
     public ScanService(PropagationService propagationService) {
@@ -177,6 +180,25 @@ public class ScanService {
 
         return new RefinedEvent(pair, measurement.distanceKm(), tca, measurement.velocityMS(),
                 measurement.pvA(), measurement.pvB(), measurement.frame(), measurement.absoluteDate());
+    }
+
+    /**
+     * Keep only the closest event of each pair in formation flight.
+     */
+    public List<RefinedEvent> mergeFormations(List<RefinedEvent> events) {
+        Map<SatelliteScanInfoPair, RefinedEvent> formations = new HashMap<>();
+        List<RefinedEvent> merged = new ArrayList<>();
+
+        for (RefinedEvent e : events) {
+            if (e.relativeVelocityMS() > FORMATION_SPEED_M_S) {
+                merged.add(e);
+            } else {
+                formations.merge(e.pair(), e, (a, b) -> b.distanceKm() < a.distanceKm() ? b : a);
+            }
+        }
+
+        merged.addAll(formations.values());
+        return merged;
     }
 
     /**
