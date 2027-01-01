@@ -30,7 +30,7 @@
         <java.version>25</java.version>
         <project.build.outputTimestamp>${maven.build.timestamp}</project.build.outputTimestamp>
         <error-prone.version>2.54.0</error-prone.version>
-        <jte.version>3.2.5</jte.version>
+        <jte.version>3.3.0</jte.version>
     </properties>
     <dependencies>
         <dependency>
